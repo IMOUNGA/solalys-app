@@ -1,15 +1,151 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, FlatList, Pressable, RefreshControl, ActivityIndicator, Dimensions, SafeAreaView } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { View, Text, ScrollView, Pressable, RefreshControl, ActivityIndicator, SafeAreaView, Image, Linking, Platform } from 'react-native';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAppDispatch, useAppSelector } from '@/hooks/useRedux';
 import { fetchMyParticipationsThunk, fetchMyEventsThunk, deleteEventThunk } from '@/store/thunks/eventsThunks';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { useAlert } from '@/hooks/useAlert';
+import { EventThumb } from '@/components/event/EventThumb';
+import { useAlert, useErrorAlert } from '@/hooks/useAlert';
+import { apiService } from '@/services/apiService';
+import { BRAND } from '@/lib/brand';
+import { groupSeries, relativeDay, seriesRhythm, shortDateTime, splitByTime, type SeriesSummary } from '@/lib/myEvents';
+import type { Event } from '@/types/event';
 
 type TabType = 'participations' | 'creations';
 
-const { width } = Dimensions.get('window');
+const countOf = (e: Event) => e.participantCount ?? e.participants?.length ?? 0;
+const openEvent = (id: number) => router.push(`/(tabs)/(events)/${id}` as any);
+
+function SectionTitle({ children }: { children: string }) {
+  return <Text className="text-xs font-semibold tracking-wider text-gray-500 uppercase mx-5 mt-5 mb-2">{children}</Text>;
+}
+
+function MoreButton({ onPress }: { onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} hitSlop={10} className="w-8 h-8 items-center justify-center -mr-1 -mt-1" accessibilityLabel="Plus d'actions">
+      <IconSymbol name="ellipsis" size={20} color="#9CA3AF" />
+    </Pressable>
+  );
+}
+
+/** Carte compacte : vignette, titre, groupe, date et ville. */
+function EventRow({ event, right, footer }: { event: Event; right?: React.ReactNode; footer?: React.ReactNode }) {
+  return (
+    <Pressable onPress={() => openEvent(event.id)} className="bg-white rounded-2xl mx-3 mb-2 p-3 active:opacity-80">
+      <View className="flex-row">
+        <EventThumb image={event.images?.[0] ?? null} name={event.group?.name ?? event.name} size={56} />
+        <View className="flex-1 ml-3">
+          <Text className="text-base font-semibold text-gray-900" numberOfLines={2}>
+            {event.name}
+          </Text>
+          {event.group && <Text className="text-xs font-semibold text-brand mt-0.5">{event.group.name}</Text>}
+          <Text className="text-sm text-gray-500 mt-1">{`${shortDateTime(event.hours)} · ${event.city}`}</Text>
+        </View>
+        {right}
+      </View>
+      {footer}
+    </Pressable>
+  );
+}
+
+/** Grande carte du prochain événement auquel je vais. */
+function NextEventCard({ event }: { event: Event }) {
+  const image = event.images?.[0];
+  const count = countOf(event);
+  const place = event.adress ? `${event.adress}, ${event.city}` : `${event.city}, ${event.country}`;
+  const openDirections = () => {
+    const query = encodeURIComponent(place);
+    Linking.openURL(Platform.OS === 'ios' ? `http://maps.apple.com/?daddr=${query}` : `geo:0,0?q=${query}`);
+  };
+  const end = event.endTime ? new Date(event.endTime) : null;
+  const when = end
+    ? `${shortDateTime(event.hours)} – ${end.getHours()}h${String(end.getMinutes()).padStart(2, '0')}`
+    : shortDateTime(event.hours);
+
+  return (
+    <Pressable onPress={() => openEvent(event.id)} className="bg-white rounded-2xl mx-3 overflow-hidden active:opacity-90">
+      <View style={{ height: 110, backgroundColor: BRAND.blue }}>
+        {image ? (
+          <Image source={{ uri: image }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+        ) : (
+          <>
+            <View style={{ position: 'absolute', right: -40, top: -40, width: 150, height: 150, borderRadius: 75, backgroundColor: BRAND.blueLight }} />
+            <View style={{ position: 'absolute', right: 30, top: 24, width: 9, height: 9, borderRadius: 5, backgroundColor: BRAND.gold }} />
+          </>
+        )}
+        <View className="absolute left-3 top-3 rounded-full px-2.5 py-1" style={{ backgroundColor: BRAND.gold }}>
+          <Text className="text-xs font-bold" style={{ color: '#5A3D00' }}>
+            {relativeDay(event.hours)}
+          </Text>
+        </View>
+      </View>
+      <View className="p-4">
+        <Text className="text-lg font-bold text-gray-900">{event.name}</Text>
+        {event.group && <Text className="text-xs font-semibold text-brand mt-0.5">{event.group.name}</Text>}
+        <View className="flex-row items-center mt-2">
+          <IconSymbol name="calendar" size={14} color="#6B7280" />
+          <Text className="text-sm text-gray-600 ml-1.5">{when}</Text>
+        </View>
+        <View className="flex-row items-center mt-1">
+          <IconSymbol name="mappin" size={14} color="#6B7280" />
+          <Text className="text-sm text-gray-600 ml-1.5 flex-1" numberOfLines={1}>
+            {place}
+          </Text>
+        </View>
+        <View className="flex-row gap-2 mt-3">
+          <Pressable onPress={openDirections} className="flex-1 bg-brand-50 rounded-xl py-2.5 active:opacity-70">
+            <Text className="text-center text-sm font-semibold text-brand">Itinéraire</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => router.push(`/(tabs)/(events)/${event.id}/participants` as any)}
+            className="flex-1 bg-brand-50 rounded-xl py-2.5 active:opacity-70"
+          >
+            <Text className="text-center text-sm font-semibold text-brand">
+              {`${count} inscrit${count > 1 ? 's' : ''}`}
+            </Text>
+          </Pressable>
+        </View>
+      </View>
+    </Pressable>
+  );
+}
+
+function SeatsBar({ event }: { event: Event }) {
+  const count = countOf(event);
+  const max = event.maxParticipants;
+  if (!max) {
+    return (
+      <Text className="text-xs text-gray-500 mt-3">{`${count} inscrit${count > 1 ? 's' : ''} · places illimitées`}</Text>
+    );
+  }
+  const left = Math.max(0, max - count);
+  return (
+    <View className="mt-3">
+      <View className="flex-row justify-between mb-1">
+        <Text className="text-xs text-gray-500">{`${count} inscrit${count > 1 ? 's' : ''} sur ${max}`}</Text>
+        <Text className={`text-xs ${left === 0 ? 'text-red-500 font-semibold' : 'text-gray-500'}`}>
+          {left === 0 ? 'Complet' : `Encore ${left}`}
+        </Text>
+      </View>
+      <View className="h-1.5 bg-brand-50 rounded-full overflow-hidden">
+        <View style={{ width: `${Math.min(100, (count / max) * 100)}%`, backgroundColor: BRAND.gold }} className="h-full rounded-full" />
+      </View>
+    </View>
+  );
+}
+
+function PastToggle({ count, open, onPress }: { count: number; open: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      className="mx-3 mt-4 mb-2 px-4 py-3 rounded-2xl border border-dashed border-gray-300 flex-row items-center justify-between active:opacity-70"
+    >
+      <Text className="text-sm text-gray-700">{`Passés · ${count}`}</Text>
+      <IconSymbol name={open ? 'chevron.up' : 'chevron.down'} size={16} color="#9CA3AF" />
+    </Pressable>
+  );
+}
 
 export default function MyEventsScreen() {
   const dispatch = useAppDispatch();
@@ -17,54 +153,58 @@ export default function MyEventsScreen() {
   const { user, status: authStatus } = useAppSelector((state) => state.auth);
   const [refreshing, setRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState<TabType>('participations');
-  const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [showPast, setShowPast] = useState(false);
+  const [busyId, setBusyId] = useState<number | null>(null);
   const { showAlert } = useAlert();
+  const showError = useErrorAlert();
 
   useEffect(() => {
     if (user && authStatus === 'authenticated') {
       dispatch(fetchMyParticipationsThunk());
       dispatch(fetchMyEventsThunk());
     }
-  }, [user, authStatus]);
+  }, [dispatch, user, authStatus]);
+
+  const going = useMemo(() => splitByTime(myParticipations), [myParticipations]);
+  const created = useMemo(() => splitByTime(myEvents), [myEvents]);
+  const createdGroups = useMemo(() => groupSeries(created.upcoming), [created.upcoming]);
+  // Une série compte pour une seule création.
+  const creationsCount = createdGroups.series.length + createdGroups.singles.length;
 
   const onRefresh = async () => {
     if (!user || authStatus !== 'authenticated') return;
     setRefreshing(true);
-    if (activeTab === 'participations') {
-      await dispatch(fetchMyParticipationsThunk());
-    } else {
-      await dispatch(fetchMyEventsThunk());
-    }
+    await Promise.all([dispatch(fetchMyParticipationsThunk()), dispatch(fetchMyEventsThunk())]);
     setRefreshing(false);
   };
 
-  const handleDelete = (id: number, name: string) => {
+  const switchTab = (tab: TabType) => {
+    setActiveTab(tab);
+    setShowPast(false);
+  };
+
+  const deleteEvent = (event: Event) => {
+    const count = countOf(event);
     showAlert({
-      title: 'Supprimer l\'événement',
-      message: `Voulez-vous vraiment supprimer "${name}" ? Cette action est irréversible.`,
+      title: "Supprimer l'événement ?",
+      message:
+        count > 0
+          ? `${count} personne${count > 1 ? 's sont inscrites' : ' est inscrite'} à « ${event.name} ». Cette action est irréversible.`
+          : `« ${event.name} » sera supprimé. Cette action est irréversible.`,
       buttons: [
         { text: 'Annuler', style: 'cancel' },
         {
           text: 'Supprimer',
           style: 'destructive',
           onPress: async () => {
-            setDeletingId(id);
+            setBusyId(event.id);
             try {
-              await dispatch(deleteEventThunk(id)).unwrap();
+              await dispatch(deleteEventThunk(event.id)).unwrap();
               await dispatch(fetchMyEventsThunk());
-              showAlert({
-                title: 'Succès',
-                message: 'Événement supprimé avec succès',
-                buttons: [{ text: 'OK', style: 'default' }],
-              });
             } catch (error: any) {
-              showAlert({
-                title: 'Erreur',
-                message: error?.message || 'Impossible de supprimer cet événement',
-                buttons: [{ text: 'OK', style: 'default' }],
-              });
+              showError(error?.message || 'Impossible de supprimer cet événement');
             } finally {
-              setDeletingId(null);
+              setBusyId(null);
             }
           },
         },
@@ -72,281 +212,247 @@ export default function MyEventsScreen() {
     });
   };
 
-  const currentEvents = activeTab === 'participations' ? myParticipations : myEvents;
-
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('fr-FR', {
-      weekday: 'short',
-      day: 'numeric',
-      month: 'short',
-      hour: '2-digit',
-      minute: '2-digit',
+  const eventMenu = (event: Event) =>
+    showAlert({
+      title: event.name,
+      message: shortDateTime(event.hours),
+      buttons: [
+        { text: 'Modifier', style: 'default', onPress: () => router.push(`/(tabs)/(events)/${event.id}/edit` as any) },
+        { text: 'Participants', style: 'default', onPress: () => router.push(`/(tabs)/(events)/${event.id}/participants` as any) },
+        { text: 'Supprimer', style: 'destructive', onPress: () => deleteEvent(event) },
+        { text: 'Annuler', style: 'cancel' },
+      ],
     });
-  };
 
-  const renderEvent = ({ item }: any) => (
-    <View className="bg-white p-5 mb-4 rounded-2xl"
-      style={{
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.08,
-        shadowRadius: 8,
-        elevation: 3,
-      }}
-    >
-      <Pressable
-        className="active:opacity-70"
-        onPress={() => router.push(`/(tabs)/(events)/${item.id}` as any)}
-      >
-        <View className="flex-row justify-between items-start mb-3">
-          <View className="flex-1 pr-3">
-            <Text className="text-lg font-bold text-gray-900 mb-2">
-              {item.name}
-            </Text>
-            <View className="flex-row items-center gap-2">
-              <View className="bg-brand-50 rounded-full p-1.5">
-                <IconSymbol name="calendar" size={16} color="#2345C2" />
-              </View>
-              <Text className="text-sm text-gray-600 font-medium">
-                {formatDate(item.hours)}
-              </Text>
-            </View>
+  const stopSeries = (s: SeriesSummary) =>
+    showAlert({
+      title: 'Arrêter la série ?',
+      message:
+        'Les prochaines dates ne seront plus créées automatiquement. Les dates déjà prévues restent en place : vous pouvez les supprimer une à une.',
+      buttons: [
+        { text: 'Annuler', style: 'cancel' },
+        {
+          text: 'Arrêter',
+          style: 'destructive',
+          onPress: async () => {
+            setBusyId(s.next.id);
+            try {
+              await apiService.recurringEvents.update(s.seriesId, { active: false });
+              await dispatch(fetchMyEventsThunk());
+            } catch (error: any) {
+              showError(error?.response?.data?.message || "Impossible d'arrêter la série");
+            } finally {
+              setBusyId(null);
+            }
+          },
+        },
+      ],
+    });
+
+  const seriesMenu = (s: SeriesSummary) =>
+    showAlert({
+      title: s.next.name,
+      message: s.next.series ? seriesRhythm(s.next.series) : undefined,
+      buttons: [
+        { text: 'Modifier la prochaine date', style: 'default', onPress: () => router.push(`/(tabs)/(events)/${s.next.id}/edit` as any) },
+        { text: 'Participants', style: 'default', onPress: () => router.push(`/(tabs)/(events)/${s.next.id}/participants` as any) },
+        ...(s.next.series?.active !== false
+          ? [{ text: 'Arrêter la série', style: 'destructive' as const, onPress: () => stopSeries(s) }]
+          : []),
+        { text: 'Annuler', style: 'cancel' },
+      ],
+    });
+
+  const header = (
+    <LinearGradient colors={[BRAND.blue, BRAND.blueLighter]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
+      <SafeAreaView>
+        <View className="px-5 pt-3 pb-4">
+          <View className="flex-row items-center justify-between">
+            <Text className="text-white text-3xl font-bold">Mes événements</Text>
+            {user && (
+              <Pressable
+                onPress={() => router.push('/(tabs)/(trouver)/create' as any)}
+                className="w-10 h-10 rounded-full items-center justify-center active:opacity-80"
+                style={{ backgroundColor: BRAND.gold }}
+                accessibilityLabel="Créer un événement"
+                hitSlop={6}
+              >
+                <IconSymbol name="plus" size={20} color="#5A3D00" />
+              </Pressable>
+            )}
           </View>
-          {item.group && (
-            <View className="bg-gradient-to-r from-violet-500 to-pink-500 px-3 py-1.5 rounded-full">
-              <LinearGradient
-                colors={['#2345C2', '#3A5FE0']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
-                style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 100 }}
-              />
-              <Text className="text-xs font-bold text-white relative z-10">
-                {item.group.name}
-              </Text>
+          {user && (
+            <View className="flex-row bg-white/20 rounded-xl p-1 mt-4">
+              {(
+                [
+                  ['participations', `J'y vais · ${going.upcoming.length}`],
+                  ['creations', `Mes créations · ${creationsCount}`],
+                ] as const
+              ).map(([tab, label]) => (
+                <Pressable
+                  key={tab}
+                  onPress={() => switchTab(tab)}
+                  className={`flex-1 py-2.5 rounded-lg ${activeTab === tab ? 'bg-white' : ''}`}
+                >
+                  <Text className={`text-center text-sm font-semibold ${activeTab === tab ? 'text-brand' : 'text-white'}`}>
+                    {label}
+                  </Text>
+                </Pressable>
+              ))}
             </View>
           )}
         </View>
-
-        <View className="flex-row items-center gap-2 mb-3">
-          <View className="bg-gray-50 rounded-full p-1.5">
-            <IconSymbol name="location.fill" size={16} color="#6B7280" />
-          </View>
-          <Text className="text-sm text-gray-600">
-            {item.city}, {item.country}
-          </Text>
-        </View>
-
-        {item.participants && item.participants.length > 0 && (
-          <View className="flex-row items-center gap-2">
-            <View className="bg-brand-50 rounded-full p-1.5">
-              <IconSymbol name="person.2.fill" size={16} color="#2345C2" />
-            </View>
-            <Text className="text-sm text-gray-700 font-medium">
-              {item.participants.length} participant{item.participants.length > 1 ? 's' : ''}
-            </Text>
-          </View>
-        )}
-      </Pressable>
-
-      {/* Action buttons for created events */}
-      {activeTab === 'creations' && (
-        <View className="flex-row gap-2 mt-4 pt-4 border-t border-gray-100">
-          <Pressable
-            className="flex-1 py-3 px-4 rounded-xl bg-brand-50 active:bg-brand-50 flex-row items-center justify-center gap-2"
-            onPress={() => router.push(`/(tabs)/(events)/${item.id}/edit` as any)}
-          >
-            <IconSymbol name="pencil" size={18} color="#2345C2" />
-            <Text className="text-brand-600 font-semibold">Modifier</Text>
-          </Pressable>
-          <Pressable
-            className={`flex-1 py-3 px-4 rounded-xl bg-red-50 flex-row items-center justify-center gap-2 ${
-              deletingId === item.id ? 'opacity-50' : 'active:bg-red-100'
-            }`}
-            disabled={deletingId === item.id}
-            onPress={() => handleDelete(item.id, item.name)}
-          >
-            {deletingId === item.id ? (
-              <ActivityIndicator size="small" color="#EF4444" />
-            ) : (
-              <IconSymbol name="trash" size={18} color="#EF4444" />
-            )}
-            <Text className="text-red-600 font-semibold">
-              {deletingId === item.id ? 'Suppression...' : 'Supprimer'}
-            </Text>
-          </Pressable>
-        </View>
-      )}
-    </View>
+      </SafeAreaView>
+    </LinearGradient>
   );
 
   if (!user) {
     return (
-      <View className="flex-1 bg-white">
-        <LinearGradient
-          colors={['#2345C2', '#3A5FE0', '#FFFFFF']}
-          locations={[0, 0.5, 1]}
-          style={{ flex: 1 }}
-        >
-          <SafeAreaView className="flex-1">
-            <View className="flex-1 items-center justify-center px-6">
-              <View className="bg-white/20 backdrop-blur-xl rounded-full p-6 mb-6">
-                <IconSymbol name="calendar.badge.clock" size={64} color="#fff" />
-              </View>
-              <Text className="text-white text-2xl font-bold text-center mb-3">
-                Vos événements
-              </Text>
-              <Text className="text-white/90 text-center text-base mb-8 leading-6">
-                Connectez-vous pour voir vos participations et ne manquez aucune occasion
-              </Text>
-              <Pressable
-                className="px-8 py-4 rounded-2xl active:opacity-80"
-                onPress={() => router.push('/(auth)')}
-              >
-                <LinearGradient
-                  colors={['#FFFFFF', '#F3F4F6']}
-                  style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 16 }}
-                />
-                <Text className="text-brand-600 font-bold text-lg relative z-10">
-                  Se connecter
-                </Text>
-              </Pressable>
-            </View>
-          </SafeAreaView>
-        </LinearGradient>
+      <View className="flex-1 bg-gray-100">
+        {header}
+        <View className="flex-1 items-center justify-center px-8">
+          <View className="bg-brand-50 rounded-full p-5 mb-4">
+            <IconSymbol name="calendar" size={40} color={BRAND.blue} />
+          </View>
+          <Text className="text-xl font-bold text-gray-900 text-center mb-2">Vos réunions au même endroit</Text>
+          <Text className="text-base text-gray-500 text-center mb-6">
+            Connectez-vous pour retrouver les événements où vous allez et ceux que vous organisez.
+          </Text>
+          <Pressable onPress={() => router.push('/(auth)')} className="rounded-2xl px-8 py-3.5 active:opacity-90" style={{ backgroundColor: BRAND.blue }}>
+            <Text className="text-white font-bold text-base">Se connecter</Text>
+          </Pressable>
+        </View>
       </View>
     );
   }
 
-  if (status === 'loading' && myParticipations.length === 0 && myEvents.length === 0) {
-    return (
-      <View className="flex-1 bg-white">
-        <LinearGradient
-          colors={['#2345C2', '#3A5FE0', '#FFFFFF']}
-          locations={[0, 0.3, 0.7]}
-          style={{ flex: 1 }}
-        >
-          <SafeAreaView className="flex-1">
-            <View className="flex-1 items-center justify-center">
-              <ActivityIndicator size="large" color="#fff" />
-              <Text className="text-white font-medium mt-4">Chargement de vos événements...</Text>
-            </View>
-          </SafeAreaView>
-        </LinearGradient>
+  const loading = status === 'loading' && myParticipations.length === 0 && myEvents.length === 0;
+  const sections = activeTab === 'participations' ? going : created;
+  const isEmpty = sections.upcoming.length === 0 && sections.past.length === 0;
+
+  const emptyState = (
+    <View className="bg-white rounded-2xl mx-3 mt-4 p-6 items-center">
+      <View className="bg-brand-50 rounded-full p-4 mb-3">
+        <IconSymbol name="calendar" size={32} color={BRAND.blue} />
       </View>
-    );
-  }
+      <Text className="text-lg font-bold text-gray-900 text-center mb-1">
+        {activeTab === 'participations' ? 'Rien de prévu pour le moment' : 'Lancez votre première réunion'}
+      </Text>
+      <Text className="text-sm text-gray-500 text-center mb-5">
+        {activeTab === 'participations'
+          ? 'Trouvez une réunion près de chez vous dans Découvrir.'
+          : 'Créez un événement ponctuel ou une réunion chaque semaine.'}
+      </Text>
+      <Pressable
+        onPress={() => router.push((activeTab === 'participations' ? '/(tabs)/(trouver)' : '/(tabs)/(trouver)/create') as any)}
+        className="self-stretch rounded-2xl py-3.5 active:opacity-90"
+        style={{ backgroundColor: BRAND.blue }}
+      >
+        <Text className="text-white text-center font-bold text-base">
+          {activeTab === 'participations' ? 'Découvrir des réunions' : 'Créer un événement'}
+        </Text>
+      </Pressable>
+    </View>
+  );
+
+  const upcomingNoneNote = (text: string) => (
+    <View className="bg-white rounded-2xl mx-3 mt-4 p-4">
+      <Text className="text-sm text-gray-500">{text}</Text>
+    </View>
+  );
+
+  const pastList = sections.past.length > 0 && (
+    <>
+      <PastToggle count={sections.past.length} open={showPast} onPress={() => setShowPast((v) => !v)} />
+      {showPast && sections.past.map((e) => <EventRow key={e.id} event={e} />)}
+    </>
+  );
 
   return (
-    <View className="flex-1 bg-white">
-      <LinearGradient
-        colors={['#2345C2', '#3A5FE0', '#FFFFFF']}
-        locations={[0, 0.4, 0.8]}
-        style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 280 }}
-      />
-
-      <SafeAreaView className="flex-1">
-        {/* Header */}
-        <View className="px-6 pt-4 pb-4">
-          <Text className="text-white text-3xl font-bold mb-4">
-            Mes événements
-          </Text>
-
-          {/* Tabs */}
-          <View className="flex-row gap-3">
-            <Pressable
-              onPress={() => setActiveTab('participations')}
-              className={`flex-1 py-3 px-4 rounded-xl ${
-                activeTab === 'participations' ? 'bg-white' : 'bg-white/20'
-              }`}
-            >
-              <Text className={`text-center font-bold ${
-                activeTab === 'participations' ? 'text-brand-600' : 'text-white'
-              }`}>
-                Participations
-              </Text>
-              <Text className={`text-center text-sm mt-1 ${
-                activeTab === 'participations' ? 'text-brand-600' : 'text-white/80'
-              }`}>
-                {myParticipations.length}
-              </Text>
-            </Pressable>
-
-            <Pressable
-              onPress={() => setActiveTab('creations')}
-              className={`flex-1 py-3 px-4 rounded-xl ${
-                activeTab === 'creations' ? 'bg-white' : 'bg-white/20'
-              }`}
-            >
-              <Text className={`text-center font-bold ${
-                activeTab === 'creations' ? 'text-brand-600' : 'text-white'
-              }`}>
-                Mes créations
-              </Text>
-              <Text className={`text-center text-sm mt-1 ${
-                activeTab === 'creations' ? 'text-brand-600' : 'text-white/80'
-              }`}>
-                {myEvents.length}
-              </Text>
-            </Pressable>
-          </View>
+    <View className="flex-1 bg-gray-100">
+      {header}
+      {loading ? (
+        <View className="flex-1 items-center justify-center">
+          <ActivityIndicator size="large" color={BRAND.blue} />
         </View>
+      ) : (
+        <ScrollView
+          contentContainerStyle={{ paddingBottom: 100 }}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        >
+          {isEmpty ? (
+            emptyState
+          ) : activeTab === 'participations' ? (
+            <>
+              {going.upcoming.length > 0 ? (
+                <>
+                  <SectionTitle>Prochain</SectionTitle>
+                  <NextEventCard event={going.upcoming[0]} />
+                  {going.upcoming.length > 1 && <SectionTitle>Ensuite</SectionTitle>}
+                  {going.upcoming.slice(1).map((e) => (
+                    <EventRow key={e.id} event={e} />
+                  ))}
+                </>
+              ) : (
+                upcomingNoneNote('Aucun événement à venir. Vos réunions passées sont ci-dessous.')
+              )}
+              {pastList}
+            </>
+          ) : (
+            <>
+              {createdGroups.series.length > 0 && <SectionTitle>Séries</SectionTitle>}
+              {createdGroups.series.map((s) => (
+                <Pressable key={s.seriesId} onPress={() => openEvent(s.next.id)} className="bg-white rounded-2xl mx-3 mb-2 p-3 active:opacity-80">
+                  <View className="flex-row">
+                    <EventThumb image={s.next.images?.[0] ?? null} name={s.next.group?.name ?? s.next.name} size={56} />
+                    <View className="flex-1 ml-3">
+                      <Text className="text-base font-semibold text-gray-900" numberOfLines={2}>
+                        {s.next.name}
+                      </Text>
+                      {s.next.group && <Text className="text-xs font-semibold text-brand mt-0.5">{s.next.group.name}</Text>}
+                      {s.next.series && (
+                        <View className="flex-row items-center mt-1">
+                          <IconSymbol name="repeat" size={13} color="#6B7280" />
+                          <Text className="text-sm text-gray-500 ml-1">
+                            {s.next.series.active ? seriesRhythm(s.next.series) : 'Série arrêtée'}
+                          </Text>
+                        </View>
+                      )}
+                    </View>
+                    {busyId === s.next.id ? <ActivityIndicator size="small" color={BRAND.blue} /> : <MoreButton onPress={() => seriesMenu(s)} />}
+                  </View>
+                  <View className="flex-row items-center justify-between mt-3 pt-3 border-t border-gray-100">
+                    <View>
+                      <Text className="text-xs text-gray-500">Prochaine</Text>
+                      <Text className="text-sm font-semibold text-gray-900">
+                        {`${shortDateTime(s.next.hours)} · ${countOf(s.next)} inscrit${countOf(s.next) > 1 ? 's' : ''}`}
+                      </Text>
+                    </View>
+                    <View className="bg-brand-50 rounded-full px-2.5 py-1">
+                      <Text className="text-xs font-semibold text-brand">
+                        {s.upcomingCount > 1 ? `${s.upcomingCount} dates à venir` : 'Dernière date'}
+                      </Text>
+                    </View>
+                  </View>
+                </Pressable>
+              ))}
 
-        {currentEvents.length === 0 ? (
-          <View className="flex-1 items-center justify-center px-6">
-            <View className="bg-white p-8 rounded-3xl items-center"
-              style={{
-                width: width - 48,
-                shadowColor: '#000',
-                shadowOffset: { width: 0, height: 4 },
-                shadowOpacity: 0.1,
-                shadowRadius: 12,
-                elevation: 5,
-              }}
-            >
-              <View className="bg-brand-50 rounded-full p-6 mb-4">
-                <IconSymbol name="calendar.badge.exclamationmark" size={56} color="#2345C2" />
-              </View>
-              <Text className="text-xl font-bold text-gray-900 mb-2 text-center">
-                {activeTab === 'participations' ? 'Aucune participation' : 'Aucune création'}
-              </Text>
-              <Text className="text-gray-600 text-center mb-6 leading-6">
-                {activeTab === 'participations'
-                  ? 'Vous ne participez à aucun événement. Découvrez-en autour de vous !'
-                  : 'Vous n\'avez créé aucun événement. Créez-en un pour rassembler votre communauté !'}
-              </Text>
-              <Pressable
-                className="py-4 px-8 rounded-2xl w-full active:opacity-80"
-                onPress={() => router.push(activeTab === 'participations' ? '/(tabs)/(trouver)' : '/(tabs)/(trouver)/create')}
-              >
-                <LinearGradient
-                  colors={['#2345C2', '#3A5FE0']}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 0 }}
-                  style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 16 }}
+              {createdGroups.singles.length > 0 && <SectionTitle>À venir</SectionTitle>}
+              {createdGroups.singles.map((e) => (
+                <EventRow
+                  key={e.id}
+                  event={e}
+                  right={busyId === e.id ? <ActivityIndicator size="small" color={BRAND.blue} /> : <MoreButton onPress={() => eventMenu(e)} />}
+                  footer={<SeatsBar event={e} />}
                 />
-                <Text className="text-white text-center font-bold text-lg relative z-10">
-                  {activeTab === 'participations' ? 'Découvrir des événements' : 'Créer un événement'}
-                </Text>
-              </Pressable>
-            </View>
-          </View>
-        ) : (
-          <FlatList
-            data={currentEvents}
-            renderItem={renderEvent}
-            keyExtractor={(item) => item.id.toString()}
-            contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 100 }}
-            refreshControl={
-              <RefreshControl
-                refreshing={refreshing}
-                onRefresh={onRefresh}
-                tintColor="#fff"
-              />
-            }
-          />
-        )}
-      </SafeAreaView>
+              ))}
+
+              {creationsCount === 0 && upcomingNoneNote('Aucun événement à venir. Le « + » en haut en crée un nouveau.')}
+              {pastList}
+            </>
+          )}
+        </ScrollView>
+      )}
     </View>
   );
 }
