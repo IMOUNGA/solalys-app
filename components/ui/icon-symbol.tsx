@@ -31,6 +31,18 @@ const MAPPING = {
   'person.3.fill': 'groups',
   'sparkles': 'auto-awesome',
   'gift.fill': 'card-giftcard',
+  'mappin': 'place',
+  'mappin.circle.fill': 'location-on',
+  'building.2': 'location-city',
+  'checkmark': 'check',
+  'camera.fill': 'photo-camera',
+  'plus': 'add',
+  'minus': 'remove',
+  'xmark': 'close',
+  'xmark.circle.fill': 'cancel',
+  'lock.fill': 'lock',
+  'repeat': 'repeat',
+  'clock': 'schedule',
 } as unknown as IconMapping;
 
 /**
