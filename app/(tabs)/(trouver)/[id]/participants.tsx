@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, ScrollView, Pressable, ActivityIndicator, SafeAreaView, TextInput } from 'react-native';
+import { View, Text, ScrollView, Pressable, ActivityIndicator, TextInput } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useAppDispatch, useAppSelector } from '@/hooks/useRedux';
 import { fetchEventByIdThunk, joinEventThunk } from '@/store/thunks/eventsThunks';
 import { useSuccessAlert, useErrorAlert } from '@/hooks/useAlert';
@@ -9,6 +8,7 @@ import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Avatar } from '@/components/Avatar';
 import { FormBlock } from '@/components/event/form/FormBlock';
 import { BRAND } from '@/lib/brand';
+import { GradientHeader, eventSubtitle } from '@/components/ui/GradientHeader';
 import type { EventParticipant } from '@/types/event';
 
 // Au-delà, un champ de recherche aide à retrouver quelqu'un.
@@ -85,7 +85,7 @@ export default function EventParticipantsScreen() {
   if (!event) {
     return (
       <View className="flex-1 bg-gray-100">
-        <Header subtitle="" />
+        <GradientHeader title="Participants" />
         <View className="flex-1 items-center justify-center">
           {status === 'loading' ? (
             <ActivityIndicator size="large" color={BRAND.blue} />
@@ -96,13 +96,6 @@ export default function EventParticipantsScreen() {
       </View>
     );
   }
-
-  const start = new Date(event.hours);
-  const subtitle = `${event.name} · ${start.toLocaleDateString('fr-FR', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-  })}, ${start.getHours()}h${String(start.getMinutes()).padStart(2, '0')}`;
 
   const count = all.length;
   const max = event.maxParticipants ?? null;
@@ -130,7 +123,7 @@ export default function EventParticipantsScreen() {
 
   return (
     <View className="flex-1 bg-gray-100">
-      <Header subtitle={subtitle} />
+      <GradientHeader title="Participants" subtitle={eventSubtitle(event.name, event.hours)} />
 
       <ScrollView contentContainerStyle={{ paddingTop: 12, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
         {/* Places */}
@@ -262,29 +255,5 @@ export default function EventParticipantsScreen() {
         )}
       </ScrollView>
     </View>
-  );
-}
-
-function Header({ subtitle }: { subtitle: string }) {
-  return (
-    <LinearGradient colors={[BRAND.blue, BRAND.blueLighter]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
-      <SafeAreaView>
-        <View className="px-5 pt-3 pb-5">
-          <Pressable
-            onPress={() => router.back()}
-            className="bg-white/20 rounded-full w-9 h-9 items-center justify-center mb-3"
-            accessibilityLabel="Retour"
-          >
-            <IconSymbol name="chevron.left" size={18} color="#fff" />
-          </Pressable>
-          <Text className="text-white text-2xl font-bold">Participants</Text>
-          {!!subtitle && (
-            <Text className="text-sm mt-1" style={{ color: BRAND.blueMuted }} numberOfLines={1}>
-              {subtitle}
-            </Text>
-          )}
-        </View>
-      </SafeAreaView>
-    </LinearGradient>
   );
 }

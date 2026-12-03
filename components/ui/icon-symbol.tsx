@@ -44,6 +44,8 @@ const MAPPING = {
   'repeat': 'repeat',
   'clock': 'schedule',
   'trash': 'delete',
+  'qrcode': 'qr-code',
+  'exclamationmark.triangle.fill': 'warning',
 } as unknown as IconMapping;
 
 /**
