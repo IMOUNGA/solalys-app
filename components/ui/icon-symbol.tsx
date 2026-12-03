@@ -43,6 +43,7 @@ const MAPPING = {
   'lock.fill': 'lock',
   'repeat': 'repeat',
   'clock': 'schedule',
+  'trash': 'delete',
 } as unknown as IconMapping;
 
 /**
