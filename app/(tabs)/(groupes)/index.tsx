@@ -47,7 +47,7 @@ function GroupCard({ group, isCreator }: { group: Group; isCreator: boolean }) {
         <View className="flex-row items-center justify-between mt-3">
           <View className="flex-row" style={{ paddingLeft: 6 }}>
             {members.slice(0, FACES).map((m) => (
-              <View key={m.id} className="rounded-full border-2 border-white" style={{ marginLeft: -6 }}>
+              <View key={m.id} style={{ marginLeft: -6, padding: 2, borderRadius: 15, backgroundColor: '#fff' }}>
                 <Avatar name={m.user ? `${m.user.firstname} ${m.user.lastname}` : '?'} uri={m.user?.avatar} size={26} />
               </View>
             ))}

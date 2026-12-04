@@ -23,11 +23,11 @@ export function GroupHighlights({ stats, memberCount }: Props) {
   }
 
   return (
-    <View style={{ backgroundColor: BRAND.blue, borderRadius: 20, padding: 16 }} className="mb-5">
+    <View style={{ backgroundColor: BRAND.blue, borderRadius: 16, padding: 16 }} className="mx-4 mb-3">
       {hasRevenue && (
         <View className="mb-3">
           <Text style={{ color: BRAND.blueMuted }} className="text-xs font-semibold">
-            {"Chiffre d'affaires généré entre membres"}
+            {"CA généré entre membres"}
           </Text>
           <Text className="text-3xl font-extrabold text-white mt-0.5">
             {stats.revenueRounded ? 'Plus de ' : ''}
