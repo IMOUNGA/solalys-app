@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { Pressable, Text, View, RefreshControl, ScrollView, Dimensions, SafeAreaView, ActivityIndicator } from "react-native";
-import { Link, router } from "expo-router";
+import { Pressable, Text, View, RefreshControl, ScrollView, SafeAreaView, ActivityIndicator, Platform } from "react-native";
+import { router } from "expo-router";
+import Constants from 'expo-constants';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as ImagePicker from 'expo-image-picker';
 import { IconSymbol } from "@/components/ui/icon-symbol";
@@ -14,8 +15,58 @@ import { useSuccessAlert, useErrorAlert, useConfirmAlert } from '@/hooks/useAler
 import { apiService } from '@/services/apiService';
 import { openSitePage } from '@/lib/links';
 import { logoutPurchasesUser } from '@/services/purchasesService';
+import { useSubscriptionTier, type SubscriptionTier } from '@/hooks/useSubscriptionTier';
+import { BRAND } from '@/lib/brand';
 
-const { width } = Dimensions.get('window');
+const TIER_LABEL: Record<SubscriptionTier, string> = { gratuit: 'Gratuit', pro: 'Pro', organisateur: 'Organisateur' };
+
+// Version réelle de l'app (plus de texte écrit en dur), avec le build s'il est connu.
+const APP_VERSION = (() => {
+    const version = Constants.expoConfig?.version ?? '';
+    const build = Platform.OS === 'ios' ? Constants.expoConfig?.ios?.buildNumber : Constants.expoConfig?.android?.versionCode;
+    return build ? `${version} (${build})` : version;
+})();
+
+function MenuGroup({ title, children }: { title: string; children: React.ReactNode }) {
+    const items = React.Children.toArray(children);
+    return (
+        <>
+            <Text className="text-xs font-semibold tracking-wider text-gray-500 uppercase mx-5 mt-5 mb-2">{title}</Text>
+            <View className="bg-white rounded-2xl mx-3 overflow-hidden">
+                {items.map((child, i) => (
+                    <View key={i}>
+                        {i > 0 && <View className="h-px bg-gray-100 ml-14" />}
+                        {child}
+                    </View>
+                ))}
+            </View>
+        </>
+    );
+}
+
+function MenuItem({ icon, label, detail, onPress }: { icon: any; label: string; detail?: string; onPress: () => void }) {
+    return (
+        <Pressable onPress={onPress} className="flex-row items-center px-4 py-3.5 active:bg-gray-50">
+            <View className="w-8 h-8 rounded-lg bg-brand-50 items-center justify-center">
+                <IconSymbol name={icon} size={17} color={BRAND.blue} />
+            </View>
+            <Text className="flex-1 ml-3 text-base text-gray-900">{label}</Text>
+            {!!detail && <Text className="text-sm text-gray-500 mr-1.5">{detail}</Text>}
+            <IconSymbol name="chevron.right" size={16} color="#9CA3AF" />
+        </Pressable>
+    );
+}
+
+function Stat({ value, label, gold, onPress }: { value: string; label: string; gold?: boolean; onPress: () => void }) {
+    return (
+        <Pressable onPress={onPress} className="flex-1 py-3.5 items-center active:bg-gray-50">
+            <Text className="text-xl font-bold" style={{ color: gold ? '#9A6A00' : BRAND.blue }} numberOfLines={1} adjustsFontSizeToFit>
+                {value}
+            </Text>
+            <Text className="text-xs text-gray-500 mt-0.5">{label}</Text>
+        </Pressable>
+    );
+}
 const CURRENT_YEAR = new Date().getFullYear();
 
 const CompteScreen = () => {
@@ -27,6 +78,7 @@ const CompteScreen = () => {
     const [refreshing, setRefreshing] = useState(false);
     const [uploadingAvatar, setUploadingAvatar] = useState(false);
     const [totalCA, setTotalCA] = useState(0);
+    const { tier } = useSubscriptionTier();
     const showSuccess = useSuccessAlert();
     const showError = useErrorAlert();
     const showConfirm = useConfirmAlert();
@@ -132,337 +184,124 @@ const CompteScreen = () => {
         }
     };
 
-    if (!isAuthenticated) {
-        return (
-            <View className="flex-1 bg-white">
-                <LinearGradient
-                    colors={['#2345C2', '#3A5FE0', '#FFFFFF']}
-                    locations={[0, 0.5, 1]}
-                    style={{ flex: 1 }}
-                >
-                    <SafeAreaView className="flex-1">
-                        <View className="flex-1 items-center justify-center px-6">
-                            <View className="bg-white/20 backdrop-blur-xl rounded-full p-6 mb-6">
-                                <IconSymbol name="person.crop.circle.fill" size={64} color="#fff" />
-                            </View>
-                            <Text className="text-white text-2xl font-bold text-center mb-3">
-                                Bienvenue sur Solalys
-                            </Text>
-                            <Text className="text-white/90 text-center text-base mb-8 leading-6">
-                                Connectez-vous pour découvrir des événements locaux et rejoindre des groupes
-                            </Text>
-                            <Link href="/(auth)" asChild>
-                                <Pressable
-                                    className="px-8 py-4 rounded-2xl active:opacity-80"
-                                    accessibilityLabel="connexion or subscription button"
-                                >
-                                    <LinearGradient
-                                        colors={['#FFFFFF', '#F3F4F6']}
-                                        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 16 }}
-                                    />
-                                    <Text className="text-brand-600 font-bold text-lg relative z-10">
-                                        Se connecter
-                                    </Text>
-                                </Pressable>
-                            </Link>
-                        </View>
-                    </SafeAreaView>
-                </LinearGradient>
-            </View>
-        );
-    }
-
-    return (
-        <View className="flex-1 bg-white">
-            <LinearGradient
-                colors={['#2345C2', '#3A5FE0', '#FFFFFF']}
-                locations={[0, 0.4, 0.8]}
-                style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 300 }}
-            />
-
-            <SafeAreaView className="flex-1">
-                <ScrollView
-                    className="flex-1"
-                    refreshControl={
-                        <RefreshControl
-                            refreshing={refreshing}
-                            onRefresh={onRefresh}
-                            tintColor="#fff"
-                        />
-                    }
-                >
-                    {/* Header */}
-                    <View className="px-6 pt-4 pb-8">
+    const header = (
+        <LinearGradient colors={[BRAND.blue, BRAND.blueLighter]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
+            <SafeAreaView>
+                <View className="px-5 pt-3 pb-6">
+                    {isAuthenticated ? (
                         <View className="flex-row items-center">
-                            <Pressable
-                                onPress={pickAvatar}
-                                disabled={uploadingAvatar}
-                                className="relative mr-4 active:opacity-70"
-                            >
-                                <View className="bg-white/20 backdrop-blur-xl rounded-full overflow-hidden">
-                                    <Avatar
-                                        uri={user.avatar}
-                                        name={`${user.firstname} ${user.lastname}`}
-                                        size={80}
-                                    />
+                            <Pressable onPress={pickAvatar} disabled={uploadingAvatar} className="mr-4 active:opacity-70" accessibilityLabel="Changer de photo">
+                                <View className="rounded-full border-2 border-white/60 overflow-hidden">
+                                    <Avatar uri={user.avatar} name={`${user.firstname} ${user.lastname}`} size={72} />
                                 </View>
                                 {uploadingAvatar && (
                                     <View className="absolute inset-0 bg-black/50 rounded-full items-center justify-center">
                                         <ActivityIndicator color="#fff" />
                                     </View>
                                 )}
-                                <View className="absolute bottom-0 right-0 bg-brand rounded-full p-2">
-                                    <IconSymbol name="camera.fill" size={16} color="#fff" />
+                                <View className="absolute -bottom-0.5 -right-0.5 bg-white rounded-full w-7 h-7 items-center justify-center">
+                                    <IconSymbol name="camera.fill" size={14} color={BRAND.blue} />
                                 </View>
                             </Pressable>
                             <View className="flex-1">
-                                <Text className="text-white text-2xl font-bold">
+                                <Text className="text-white text-2xl font-bold" numberOfLines={1}>
                                     {user.firstname} {user.lastname}
                                 </Text>
-                                <Text className="text-white/90 text-base mt-1">
-                                    {user.email}
+                                <Text className="text-sm mt-0.5" style={{ color: BRAND.blueMuted }} numberOfLines={1}>
+                                    {user.metier?.trim() || user.email}
                                 </Text>
-                            </View>
-                        </View>
-                    </View>
-
-                    {/* Stats Cards */}
-                    <View className="px-6 mb-6">
-                        <View className="bg-white rounded-2xl overflow-hidden"
-                            style={{
-                                shadowColor: '#000',
-                                shadowOffset: { width: 0, height: 4 },
-                                shadowOpacity: 0.1,
-                                shadowRadius: 12,
-                                elevation: 5,
-                            }}
-                        >
-                            <View className="flex-row">
-                                <Pressable
-                                    className="flex-1 p-5 items-center border-r border-gray-100 active:bg-gray-50"
-                                    onPress={() => router.push('/(tabs)/(events)')}
-                                >
-                                    <View className="bg-brand-50 rounded-full p-3 mb-3">
-                                        <IconSymbol name="calendar" size={28} color="#2345C2" />
-                                    </View>
-                                    <Text className="text-2xl font-bold text-gray-900 mb-1">
-                                        {myParticipations?.length || 0}
-                                    </Text>
-                                    <Text className="text-sm text-gray-600 text-center">
-                                        Événements
-                                    </Text>
-                                </Pressable>
-
-                                <Pressable
-                                    className="flex-1 p-5 items-center active:bg-gray-50"
-                                    onPress={() => router.push('/(tabs)/(groupes)')}
-                                >
-                                    <View className="bg-green-100 rounded-full p-3 mb-3">
-                                        <IconSymbol name="person.2.fill" size={28} color="#10B981" />
-                                    </View>
-                                    <Text className="text-2xl font-bold text-gray-900 mb-1">
-                                        {myGroups?.length || 0}
-                                    </Text>
-                                    <Text className="text-sm text-gray-600 text-center">
-                                        Groupes
-                                    </Text>
-                                </Pressable>
-                            </View>
-                        </View>
-                    </View>
-
-                    {/* Dashboard (CA + Opportunités + Invités, tous groupes confondus) */}
-                    <View className="px-6 mb-6">
-                        <Pressable
-                            onPress={() => router.push('/(tabs)/(compte)/dashboard' as any)}
-                            className="active:opacity-90"
-                        >
-                            <LinearGradient
-                                colors={['#2345C2', '#3A5FE0']}
-                                start={{ x: 0, y: 0 }}
-                                end={{ x: 1, y: 0 }}
-                                style={{ borderRadius: 16, padding: 18 }}
-                            >
-                                <View className="flex-row items-center">
-                                    <View className="bg-white/20 rounded-full p-3 mr-4">
-                                        <IconSymbol name="chart.line.uptrend.xyaxis" size={24} color="#fff" />
-                                    </View>
-                                    <View className="flex-1">
-                                        <Text className="text-white/80 text-xs font-medium">Dashboard</Text>
-                                        <Text className="text-white text-xl font-bold">
-                                            {totalCA.toLocaleString('fr-FR')} € en {CURRENT_YEAR}
+                                {tier && (
+                                    <View className="self-start rounded-full px-2.5 py-0.5 mt-2" style={{ backgroundColor: tier === 'gratuit' ? 'rgba(255,255,255,0.2)' : BRAND.gold }}>
+                                        <Text className="text-xs font-bold" style={{ color: tier === 'gratuit' ? '#fff' : '#5A3D00' }}>
+                                            {TIER_LABEL[tier]}
                                         </Text>
                                     </View>
-                                    <IconSymbol name="chevron.right" size={20} color="#fff" />
-                                </View>
-                            </LinearGradient>
-                        </Pressable>
-                    </View>
-
-                    {/* Menu Items */}
-                    <View className="px-6 mb-6">
-                        <Text className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3 ml-1">
-                            Paramètres
-                        </Text>
-
-                        <View>
-                            <Pressable
-                                className="bg-white rounded-2xl p-4 flex-row items-center active:opacity-70 mb-3"
-                                style={{
-                                    shadowColor: '#000',
-                                    shadowOffset: { width: 0, height: 2 },
-                                    shadowOpacity: 0.05,
-                                    shadowRadius: 8,
-                                    elevation: 2,
-                                }}
-                                onPress={() => router.push('/(tabs)/(compte)/abonnement' as any)}
-                            >
-                                <View className="bg-brand-50 rounded-full p-3 mr-4">
-                                    <IconSymbol name="star.fill" size={24} color="#2345C2" />
-                                </View>
-                                <View className="flex-1">
-                                    <Text className="text-base font-semibold text-gray-900">
-                                        Mon abonnement
-                                    </Text>
-                                    <Text className="text-sm text-gray-600 mt-0.5">
-                                        Formules Pro et Organisateur
-                                    </Text>
-                                </View>
-                                <IconSymbol name="chevron.right" size={20} color="#9CA3AF" />
-                            </Pressable>
-
-                            <Pressable
-                                className="bg-white rounded-2xl p-4 flex-row items-center active:opacity-70 mb-3"
-                                style={{
-                                    shadowColor: '#000',
-                                    shadowOffset: { width: 0, height: 2 },
-                                    shadowOpacity: 0.05,
-                                    shadowRadius: 8,
-                                    elevation: 2,
-                                }}
-                                onPress={() => router.push('/(tabs)/(compte)/account-settings')}
-                            >
-                                <View className="bg-brand-50 rounded-full p-3 mr-4">
-                                    <IconSymbol name="person.circle" size={24} color="#2345C2" />
-                                </View>
-                                <View className="flex-1">
-                                    <Text className="text-base font-semibold text-gray-900">
-                                        Gestion du compte
-                                    </Text>
-                                    <Text className="text-sm text-gray-600 mt-0.5">
-                                        Modifier vos informations
-                                    </Text>
-                                </View>
-                                <IconSymbol name="chevron.right" size={20} color="#9CA3AF" />
-                            </Pressable>
-
-                            <Pressable
-                                className="bg-white rounded-2xl p-4 flex-row items-center active:opacity-70 mb-3"
-                                style={{
-                                    shadowColor: '#000',
-                                    shadowOffset: { width: 0, height: 2 },
-                                    shadowOpacity: 0.05,
-                                    shadowRadius: 8,
-                                    elevation: 2,
-                                }}
-                                onPress={() => openSitePage('support')}
-                            >
-                                <View className="bg-green-50 rounded-full p-3 mr-4">
-                                    <IconSymbol name="questionmark.circle" size={24} color="#10B981" />
-                                </View>
-                                <View className="flex-1">
-                                    <Text className="text-base font-semibold text-gray-900">
-                                        Assistance
-                                    </Text>
-                                    <Text className="text-sm text-gray-600 mt-0.5">
-                                        Besoin d'aide ?
-                                    </Text>
-                                </View>
-                                <IconSymbol name="chevron.right" size={20} color="#9CA3AF" />
-                            </Pressable>
-
-                            <Pressable
-                                className="bg-white rounded-2xl p-4 flex-row items-center active:opacity-70 mb-3"
-                                style={{
-                                    shadowColor: '#000',
-                                    shadowOffset: { width: 0, height: 2 },
-                                    shadowOpacity: 0.05,
-                                    shadowRadius: 8,
-                                    elevation: 2,
-                                }}
-                                onPress={() => openSitePage('privacy')}
-                            >
-                                <View className="bg-amber-50 rounded-full p-3 mr-4">
-                                    <IconSymbol name="lock.shield" size={24} color="#F59E0B" />
-                                </View>
-                                <View className="flex-1">
-                                    <Text className="text-base font-semibold text-gray-900">
-                                        Confidentialité
-                                    </Text>
-                                    <Text className="text-sm text-gray-600 mt-0.5">
-                                        Vos données en sécurité
-                                    </Text>
-                                </View>
-                                <IconSymbol name="chevron.right" size={20} color="#9CA3AF" />
-                            </Pressable>
-
-                            <Pressable
-                                className="bg-white rounded-2xl p-4 flex-row items-center active:opacity-70 mb-3"
-                                style={{
-                                    shadowColor: '#000',
-                                    shadowOffset: { width: 0, height: 2 },
-                                    shadowOpacity: 0.05,
-                                    shadowRadius: 8,
-                                    elevation: 2,
-                                }}
-                                onPress={() => openSitePage('cgu')}
-                            >
-                                <View className="bg-gray-100 rounded-full p-3 mr-4">
-                                    <IconSymbol name="doc.text" size={24} color="#6B7280" />
-                                </View>
-                                <View className="flex-1">
-                                    <Text className="text-base font-semibold text-gray-900">
-                                        Mentions légales
-                                    </Text>
-                                    <Text className="text-sm text-gray-600 mt-0.5">
-                                        CGU et CGV
-                                    </Text>
-                                </View>
-                                <IconSymbol name="chevron.right" size={20} color="#9CA3AF" />
-                            </Pressable>
-
-                            {/* Logout Button */}
-                            <Pressable
-                                onPress={handleLogout}
-                                className="bg-red-50 rounded-2xl p-4 flex-row items-center mt-3 active:opacity-70"
-                                style={{
-                                    shadowColor: '#EF4444',
-                                    shadowOffset: { width: 0, height: 2 },
-                                    shadowOpacity: 0.1,
-                                    shadowRadius: 8,
-                                    elevation: 2,
-                                }}
-                                accessibilityLabel="Déconnexion"
-                            >
-                                <View className="bg-red-100 rounded-full p-3 mr-4">
-                                    <IconSymbol name="arrow.right.square" size={24} color="#EF4444" />
-                                </View>
-                                <Text className="flex-1 text-base font-semibold text-red-600">
-                                    Déconnexion
-                                </Text>
-                                <IconSymbol name="chevron.right" size={20} color="#EF4444" />
-                            </Pressable>
+                                )}
+                            </View>
                         </View>
-                    </View>
-
-                    {/* App Version */}
-                    <View className="px-6 pb-8 items-center">
-                        <Text className="text-xs text-gray-400">
-                            Solalys v1.0.0
-                        </Text>
-                    </View>
-                </ScrollView>
+                    ) : (
+                        <Text className="text-white text-3xl font-bold">Compte</Text>
+                    )}
+                </View>
             </SafeAreaView>
+        </LinearGradient>
+    );
+
+    if (!isAuthenticated) {
+        return (
+            <View className="flex-1 bg-gray-100">
+                {header}
+                <View className="flex-1 items-center justify-center px-8">
+                    <View className="bg-brand-50 rounded-full p-5 mb-4">
+                        <IconSymbol name="person.crop.circle.fill" size={40} color={BRAND.blue} />
+                    </View>
+                    <Text className="text-xl font-bold text-gray-900 text-center mb-2">Bienvenue sur Solalys</Text>
+                    <Text className="text-base text-gray-500 text-center mb-6">
+                        Connectez-vous pour retrouver vos groupes, vos réunions et vos chiffres.
+                    </Text>
+                    <Pressable
+                        onPress={() => router.push('/(auth)')}
+                        className="rounded-2xl px-8 py-3.5 active:opacity-90"
+                        style={{ backgroundColor: BRAND.blue }}
+                        accessibilityLabel="connexion or subscription button"
+                    >
+                        <Text className="text-white font-bold text-base">Se connecter</Text>
+                    </Pressable>
+                </View>
+            </View>
+        );
+    }
+
+    const upcomingCount = (myParticipations ?? []).filter(
+        (e) => new Date(e.endTime ?? e.hours).getTime() >= Date.now(),
+    ).length;
+
+    return (
+        <View className="flex-1 bg-gray-100">
+            {header}
+            <ScrollView
+                contentContainerStyle={{ paddingTop: 12, paddingBottom: 40 }}
+                refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+            >
+                {/* Chiffres */}
+                <View className="bg-white rounded-2xl mx-3 flex-row overflow-hidden">
+                    <Stat value={String(upcomingCount)} label="à venir" onPress={() => router.push('/(tabs)/(events)')} />
+                    <View className="w-px bg-gray-100" />
+                    <Stat value={String(myGroups?.length || 0)} label={(myGroups?.length || 0) > 1 ? 'groupes' : 'groupe'} onPress={() => router.push('/(tabs)/(groupes)')} />
+                    <View className="w-px bg-gray-100" />
+                    <Stat
+                        value={`${totalCA.toLocaleString('fr-FR')} €`}
+                        label={`générés ${CURRENT_YEAR}`}
+                        gold
+                        onPress={() => router.push('/(tabs)/(compte)/dashboard' as any)}
+                    />
+                </View>
+
+                <MenuGroup title="Mon activité">
+                    <MenuItem icon="chart.line.uptrend.xyaxis" label="Dashboard" onPress={() => router.push('/(tabs)/(compte)/dashboard' as any)} />
+                    <MenuItem
+                        icon="star.fill"
+                        label="Mon abonnement"
+                        detail={tier ? TIER_LABEL[tier] : undefined}
+                        onPress={() => router.push('/(tabs)/(compte)/abonnement' as any)}
+                    />
+                </MenuGroup>
+
+                <MenuGroup title="Mon compte">
+                    <MenuItem icon="person.circle" label="Mes informations" onPress={() => router.push('/(tabs)/(compte)/account-settings')} />
+                </MenuGroup>
+
+                <MenuGroup title="Aide et infos">
+                    <MenuItem icon="questionmark.circle" label="Assistance" onPress={() => openSitePage('support')} />
+                    <MenuItem icon="lock.shield" label="Confidentialité" onPress={() => openSitePage('privacy')} />
+                    <MenuItem icon="doc.text" label="Mentions légales" onPress={() => openSitePage('cgu')} />
+                </MenuGroup>
+
+                <Pressable onPress={handleLogout} className="mt-6 py-2 self-center active:opacity-60" accessibilityLabel="Déconnexion">
+                    <Text className="text-base font-semibold text-red-600">Se déconnecter</Text>
+                </Pressable>
+                <Text className="text-xs text-gray-400 text-center mt-1">{`Solalys ${APP_VERSION}`}</Text>
+            </ScrollView>
         </View>
     );
 };

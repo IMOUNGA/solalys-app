@@ -66,6 +66,7 @@ export interface GroupMembership {
     firstname: string;
     lastname: string;
     email?: string;
+    avatar?: string | null;
   };
 }
 
