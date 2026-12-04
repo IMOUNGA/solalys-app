@@ -7,7 +7,7 @@ import { ThemedText } from '@/components/themed-text';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useAppSelector } from '@/hooks/useRedux';
 import Constants from 'expo-constants';
-import { getPostAuthRedirect } from '@/lib/postAuthRedirect';
+import { goAfterAuth } from '@/lib/postAuthRedirect';
 
 const { width } = Dimensions.get('window');
 
@@ -17,7 +17,7 @@ const AuthLandingScreen = () => {
     // Redirection automatique si déjà authentifié
     useEffect(() => {
         if (status === 'authenticated' && user) {
-            router.replace((getPostAuthRedirect() ?? '/(tabs)/(compte)') as any);
+            goAfterAuth('/(tabs)/(compte)');
         }
     }, [status, user]);
 

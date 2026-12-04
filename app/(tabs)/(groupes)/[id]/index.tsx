@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, Pressable, ActivityIndicator, SafeAreaView, Image } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { setPostAuthRedirect } from '@/lib/postAuthRedirect';
 import { useAppDispatch, useAppSelector } from '@/hooks/useRedux';
 import { fetchGroupByIdThunk, leaveGroupThunk } from '@/store/thunks/groupsThunks';
 import { clearCurrentGroup } from '@/store/slices/groupsSlice';
@@ -46,6 +47,8 @@ export default function GroupDetailScreen() {
       dispatch(clearCurrentGroup());
     };
   }, [id]);
+
+  const groupPath = `/(tabs)/(groupes)/${id}`;
 
   useEffect(() => {
     if (currentGroup && user) {
@@ -325,7 +328,11 @@ export default function GroupDetailScreen() {
           <View className="p-5 pt-3 border-t border-gray-100">
             {!user ? (
               <Pressable
-                onPress={() => router.push('/(auth)')}
+                onPress={() => {
+                  // Après la connexion, revenir sur ce groupe plutôt que sur Découvrir.
+                  setPostAuthRedirect(groupPath);
+                  router.push('/(auth)');
+                }}
                 className="rounded-2xl py-4 active:opacity-90"
                 style={{ backgroundColor: BRAND.blue }}
               >

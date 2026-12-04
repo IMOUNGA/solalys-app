@@ -45,14 +45,14 @@ export const TextInput = ({
             <View
                 className={`
                     flex-row items-center gap-3 px-4 py-3.5 rounded-xl border-2
-                    ${error ? 'border-red-500 bg-red-50' : isFocused ? 'border-black bg-white' : 'border-gray-300 bg-gray-50'}
+                    ${error ? 'border-red-500 bg-red-50' : isFocused ? 'border-brand bg-white' : 'border-gray-300 bg-gray-50'}
                 `}
             >
                 {icon && (
                     <IconSymbol
                         name={icon}
                         size={20}
-                        color={error ? '#ef4444' : isFocused ? '#000' : '#9ca3af'}
+                        color={error ? '#ef4444' : isFocused ? '#2345C2' : '#9ca3af'}
                     />
                 )}
 

@@ -35,13 +35,14 @@ export default function GroupAttendanceScreen() {
         </View>
       ) : (
         <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 40 }}>
-          <Text className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+          <Text className="text-sm text-gray-500 mb-3 px-1">
             {data.meetings === 0
               ? "Aucune réunion avec présence prise ces 6 derniers mois. Affichez le QR code de présence lors de la prochaine réunion."
               : `${data.meetings} réunion${data.meetings > 1 ? 's' : ''} sur ${data.months} mois. Les absences prévenues ne comptent pas dans le taux.`}
           </Text>
-          {data.members.map((m) => (
-            <View key={m.user.id} className="flex-row items-center gap-3 py-3 border-b border-gray-100 dark:border-gray-800">
+          <View className="bg-white rounded-2xl px-4">
+          {data.members.map((m, i) => (
+            <View key={m.user.id} className={`flex-row items-center gap-3 py-3 ${i > 0 ? 'border-t border-gray-100' : ''}`}>
               <Avatar uri={m.user.avatar} name={`${m.user.firstname} ${m.user.lastname}`} size={40} />
               <View className="flex-1">
                 <Text className="text-sm font-semibold text-gray-900 dark:text-white">
@@ -53,12 +54,13 @@ export default function GroupAttendanceScreen() {
               </View>
               <Text
                 className="text-lg font-extrabold"
-                style={{ color: m.rate === null ? '#9CA3AF' : m.rate >= 80 ? '#15803D' : m.rate >= 50 ? '#B45309' : '#B91C1C' }}
+                style={{ color: m.rate === null ? '#9CA3AF' : m.rate >= 80 ? BRAND.blue : m.rate >= 50 ? '#B45309' : '#B91C1C' }}
               >
                 {m.rate === null ? '—' : `${m.rate} %`}
               </Text>
             </View>
           ))}
+          </View>
         </ScrollView>
       )}
     </View>

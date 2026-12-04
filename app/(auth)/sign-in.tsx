@@ -9,7 +9,7 @@ import { useAppDispatch, useAppSelector } from '@/hooks/useRedux';
 import { setCredentialsThunk } from '@/store/thunks/authThunks';
 import { validateEmail, validatePassword } from '@/utils/validation';
 import { useErrorAlert } from '@/hooks/useAlert';
-import { getPostAuthRedirect } from '@/lib/postAuthRedirect';
+import { goAfterAuth } from '@/lib/postAuthRedirect';
 
 const { width } = Dimensions.get('window');
 
@@ -25,7 +25,7 @@ const SignIn = () => {
     // Redirection automatique si déjà authentifié
     useEffect(() => {
         if (status === 'authenticated' && user) {
-            router.replace((getPostAuthRedirect() ?? '/(tabs)/(compte)') as any);
+            goAfterAuth('/(tabs)/(compte)');
         }
     }, [status, user]);
 
@@ -49,7 +49,7 @@ const SignIn = () => {
 
         try {
             await dispatch(setCredentialsThunk({ email, password })).unwrap();
-            router.replace((getPostAuthRedirect() ?? '/(tabs)/(trouver)') as any);
+            goAfterAuth('/(tabs)/(trouver)');
         } catch (err: any) {
             showErrorAlert(
                 err.message || 'Une erreur est survenue lors de la connexion',

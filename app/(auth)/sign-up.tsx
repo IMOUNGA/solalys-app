@@ -10,7 +10,7 @@ import { registerThunk } from '@/store/thunks/authThunks';
 import { validateFirstName, validateLastName, validateEmail, validatePassword } from '@/utils/validation';
 import { useErrorAlert } from '@/hooks/useAlert';
 import { openSitePage } from '@/lib/links';
-import { getPostAuthRedirect } from '@/lib/postAuthRedirect';
+import { goAfterAuth } from '@/lib/postAuthRedirect';
 
 const { width } = Dimensions.get('window');
 
@@ -33,7 +33,7 @@ const SignUp = () => {
     // Redirection automatique si déjà authentifié
     useEffect(() => {
         if (status === 'authenticated' && user) {
-            router.replace((getPostAuthRedirect() ?? '/(tabs)/(compte)') as any);
+            goAfterAuth('/(tabs)/(compte)');
         }
     }, [status, user]);
 
@@ -70,7 +70,7 @@ const SignUp = () => {
 
         try {
             await dispatch(registerThunk({ firstname: firstName, lastname: lastName, email, password })).unwrap();
-            router.replace((getPostAuthRedirect() ?? '/(tabs)/(trouver)') as any);
+            goAfterAuth('/(tabs)/(trouver)');
         } catch (err: any) {
             showErrorAlert(
                 err.message || 'Une erreur est survenue lors de la création du compte',
@@ -117,7 +117,7 @@ const SignUp = () => {
                                 Créer un compte
                             </Text>
                             <Text className="text-white/90 text-center text-base">
-                                Rejoignez Solalys et commencez à découvrir des événements dès maintenant
+                                Rejoignez les groupes d’entrepreneurs près de chez vous
                             </Text>
                         </View>
 

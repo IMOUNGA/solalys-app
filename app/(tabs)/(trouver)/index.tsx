@@ -185,15 +185,11 @@ export default function TrouverScreen() {
     setRefreshing(false);
   };
 
+  // « mar. 8 déc. à 8h00 »
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString('fr-FR', {
-      weekday: 'short',
-      day: 'numeric',
-      month: 'short',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+    const day = date.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+    return `${day} à ${date.getHours()}h${String(date.getMinutes()).padStart(2, '0')}`;
   };
 
   const truncateDescription = (text: string, maxLength: number = 120) => {
@@ -351,13 +347,13 @@ export default function TrouverScreen() {
         {!user && (
           <View className="px-6 pb-4">
             <Pressable
-              className="bg-white/15 rounded-2xl px-4 py-3 flex-row items-center justify-between active:opacity-70"
+              className="bg-white rounded-2xl px-4 py-3 flex-row items-center justify-between active:opacity-80"
               onPress={() => router.push('/(auth)')}
             >
-              <Text className="text-white font-medium flex-1 mr-3">
-                Connectez-vous pour participer aux événements
+              <Text className="text-gray-700 font-medium flex-1 mr-3">
+                Connectez-vous pour rejoindre les réunions
               </Text>
-              <Text className="text-white font-bold">Se connecter</Text>
+              <Text className="font-bold" style={{ color: '#2345C2' }}>Se connecter</Text>
             </Pressable>
           </View>
         )}
@@ -479,7 +475,8 @@ export default function TrouverScreen() {
           }
         />
 
-        {/* Floating Action Button */}
+        {/* Bouton de création : réservé aux personnes connectées */}
+        {user && (
         <Pressable
           className="absolute bottom-6 right-6 w-16 h-16 rounded-full shadow-2xl active:opacity-80"
           onPress={() => router.push('/(tabs)/(trouver)/create')}
@@ -500,6 +497,7 @@ export default function TrouverScreen() {
             <IconSymbol name="plus" size={32} color="#fff" />
           </LinearGradient>
         </Pressable>
+        )}
       </SafeAreaView>
     </View>
   );

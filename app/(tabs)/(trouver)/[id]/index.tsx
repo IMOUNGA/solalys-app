@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, ScrollView, Pressable, ActivityIndicator, Linking, SafeAreaView, Image, Dimensions, Platform, Share } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams, useSegments } from 'expo-router';
+import { formatTime } from '@/lib/attendance';
 import * as Location from 'expo-location';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAppDispatch, useAppSelector } from '@/hooks/useRedux';
@@ -187,7 +188,7 @@ export default function EventDetailScreen() {
 
   const start = new Date(currentEvent.hours);
   const end = currentEvent.endTime ? new Date(currentEvent.endTime) : null;
-  const timeFr = (d: Date) => d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  const timeFr = (d: Date) => formatTime(d.toISOString());
   const dayFr = start.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
   const placeLine = currentEvent.adress || `${currentEvent.city}, ${currentEvent.country}`;
   const seatsLeft = currentEvent.maxParticipants ? Math.max(0, currentEvent.maxParticipants - participants.length) : null;

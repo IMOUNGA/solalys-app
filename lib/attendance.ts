@@ -14,8 +14,11 @@ export const ATTENDANCE_COLOR: Record<AttendanceStatus, { bg: string; text: stri
   absent: { bg: '#FEE2E2', text: '#B91C1C' },
 };
 
-export const formatTime = (iso: string) =>
-  new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+/** « 8h00 », comme partout dans l'app. */
+export const formatTime = (iso: string) => {
+  const d = new Date(iso);
+  return `${d.getHours()}h${String(d.getMinutes()).padStart(2, '0')}`;
+};
 
 const normalizeTitle = (title: string) =>
   title.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[‐-―]/g, '-');
