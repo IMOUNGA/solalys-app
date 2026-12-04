@@ -85,7 +85,7 @@ export default function DeleteAccountScreen() {
               <View key={g.groupId} className="flex-row items-start gap-2 bg-red-50 dark:bg-red-950 rounded-xl p-3">
                 <IconSymbol name="trash.fill" size={16} color="#EF4444" />
                 <Text className="flex-1 text-sm text-red-700 dark:text-red-300 leading-5">
-                  Le groupe <Text className="font-bold">{g.groupName}</Text> sera supprimé définitivement (vous en êtes l'unique membre).
+                  Le groupe <Text className="font-bold">{g.groupName}</Text> sera supprimé définitivement (vous en êtes l’unique membre).
                 </Text>
               </View>
             ))}
@@ -105,7 +105,7 @@ export default function DeleteAccountScreen() {
                 <IconSymbol name="crown.fill" size={16} color="#D97706" />
                 <Text className="flex-1 text-sm text-amber-700 dark:text-amber-300 leading-5">
                   La présidence du groupe <Text className="font-bold">{t.groupName}</Text> sera transmise à{' '}
-                  <Text className="font-bold">{t.successorName}</Text>. Ils s'organiseront entre eux ensuite.
+                  <Text className="font-bold">{t.successorName}</Text>. Ils s’organiseront entre eux ensuite.
                 </Text>
               </View>
             ))}
@@ -113,7 +113,7 @@ export default function DeleteAccountScreen() {
             <View className="flex-row items-start gap-2 bg-white rounded-xl p-3">
               <IconSymbol name="info.circle.fill" size={16} color={BRAND.blue} />
               <Text className="flex-1 text-sm text-brand-600 dark:text-blue-200 leading-5">
-                Abonnement pris dans l'app ? Apple ne permet pas de le résilier à notre place : pensez à l'annuler dans Réglages › votre nom › Abonnements.{' '}
+                Abonnement pris dans l’app ? Apple ne permet pas de le résilier à notre place : pensez à l’annuler dans Réglages › votre nom › Abonnements.{' '}
                 <Text className="font-bold underline" onPress={() => Linking.openURL('https://apps.apple.com/account/subscriptions')}>
                   Ouvrir mes abonnements
                 </Text>

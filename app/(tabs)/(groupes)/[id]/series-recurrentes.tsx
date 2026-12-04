@@ -147,7 +147,7 @@ export default function RecurringSeriesScreen() {
                 Aucune réunion récurrente
               </Text>
               <Text className="text-gray-500 dark:text-gray-400 text-center">
-                Active "Événement récurrent" en créant un événement pour ce groupe afin d'en créer une
+                Active « Événement récurrent » en créant un événement pour ce groupe afin d’en créer une
               </Text>
             </View>
           }

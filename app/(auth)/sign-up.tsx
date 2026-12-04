@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Pressable, Text, View, ActivityIndicator, ScrollView, KeyboardAvoidingView, Platform, Dimensions } from 'react-native';
+import { Pressable, Text, View, ActivityIndicator, ScrollView, KeyboardAvoidingView, Platform, Dimensions, Image } from 'react-native';
 import { router, Link } from 'expo-router';
+import { BRAND } from '@/lib/brand';
 import { LinearGradient } from 'expo-linear-gradient';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { TextInput } from '@/components/ui/text-input';
@@ -111,9 +112,7 @@ const SignUp = () => {
 
                         {/* Header */}
                         <View className="items-center mb-8">
-                            <View className="bg-white/20 rounded-full p-5 mb-4">
-                                <IconSymbol name="person.badge.plus.fill" size={48} color="#fff" />
-                            </View>
+                            <Image source={require('@/assets/images/logo-mark.png')} style={{ width: 64, height: 64, borderRadius: 16, marginBottom: 16 }} accessibilityLabel="Solalys" />
                             <Text className="text-white text-3xl font-bold mb-2">
                                 Créer un compte
                             </Text>
@@ -123,7 +122,7 @@ const SignUp = () => {
                         </View>
 
                         {/* Form Card */}
-                        <View className="bg-white/95 backdrop-blur-xl rounded-3xl p-6 shadow-xl">
+                        <View className="bg-white rounded-3xl p-6">
                             <View className="gap-5">
                                 <View className="flex-row gap-3">
                                     <View className="flex-1">
@@ -191,7 +190,7 @@ const SignUp = () => {
                                 <Text className="text-xs text-gray-500 -mt-2">8 caractères minimum.</Text>
                                 <Text className="text-xs text-gray-500 leading-5">
                                     En créant un compte, vous acceptez les{' '}
-                                    <Text className="underline" onPress={() => openSitePage('cgu')}>conditions d'utilisation et de vente</Text>
+                                    <Text className="underline" onPress={() => openSitePage('cgu')}>conditions d’utilisation et de vente</Text>
                                     {' '}et la{' '}
                                     <Text className="underline" onPress={() => openSitePage('privacy')}>politique de confidentialité</Text>.
                                 </Text>
@@ -204,12 +203,7 @@ const SignUp = () => {
                                     onPress={handleSignUp}
                                     disabled={isLoading}
                                 >
-                                    <LinearGradient
-                                        colors={isLoading ? ['#9ca3af', '#9ca3af'] : ['#2345C2', '#3A5FE0']}
-                                        start={{ x: 0, y: 0 }}
-                                        end={{ x: 1, y: 0 }}
-                                        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 16 }}
-                                    />
+                                    <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 16, backgroundColor: isLoading ? '#9ca3af' : BRAND.blue }} />
                                     {isLoading ? (
                                         <>
                                             <ActivityIndicator color="#fff" />

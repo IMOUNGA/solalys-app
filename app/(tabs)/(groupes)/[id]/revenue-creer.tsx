@@ -99,7 +99,7 @@ export default function CreateRevenueScreen() {
               Créditer un membre (facultatif)
             </Text>
             <Text className="text-xs text-gray-500 dark:text-gray-400 -mt-1">
-              Si cette affaire vient d'une mise en relation informelle avec quelqu'un de votre réseau
+              Si cette affaire vient d’une mise en relation informelle avec quelqu’un de votre réseau
             </Text>
 
             {selectedId && (

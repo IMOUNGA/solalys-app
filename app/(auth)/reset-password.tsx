@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Pressable, Text, View, ActivityIndicator, ScrollView, KeyboardAvoidingView, Platform, Dimensions } from 'react-native';
+import { Pressable, Text, View, ActivityIndicator, ScrollView, KeyboardAvoidingView, Platform, Dimensions, Image } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { BRAND } from '@/lib/brand';
 import { LinearGradient } from 'expo-linear-gradient';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { TextInput } from '@/components/ui/text-input';
@@ -84,9 +85,9 @@ const ResetPasswordScreen = () => {
                     style={{ flex: 1 }}
                 >
                     <View className="flex-1 items-center justify-center px-6">
-                        <View className="bg-white/95 backdrop-blur-xl rounded-3xl p-8 items-center shadow-2xl" style={{ width: width - 48, maxWidth: 480 }}>
-                            <View className="bg-green-100 rounded-full p-6 mb-6">
-                                <IconSymbol name="checkmark.circle.fill" size={64} color="#10B981" />
+                        <View className="bg-white rounded-3xl p-8 items-center" style={{ width: width - 48, maxWidth: 480 }}>
+                            <View className="bg-brand-50 rounded-full p-6 mb-6">
+                                <IconSymbol name="checkmark.circle.fill" size={64} color={BRAND.blue} />
                             </View>
 
                             <Text className="text-gray-900 text-3xl font-bold mb-3 text-center">
@@ -100,12 +101,7 @@ const ResetPasswordScreen = () => {
                                 className="py-4 px-6 rounded-2xl w-full active:opacity-80"
                                 onPress={() => router.push('/(auth)/sign-in')}
                             >
-                                <LinearGradient
-                                    colors={['#2345C2', '#3A5FE0']}
-                                    start={{ x: 0, y: 0 }}
-                                    end={{ x: 1, y: 0 }}
-                                    style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 16 }}
-                                />
+                                <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 16, backgroundColor: BRAND.blue }} />
                                 <Text className="text-white text-center font-bold text-lg">
                                     Se connecter
                                 </Text>
@@ -148,9 +144,7 @@ const ResetPasswordScreen = () => {
 
                         {/* Header */}
                         <View className="items-center mb-8">
-                            <View className="bg-white/20 rounded-full p-5 mb-4">
-                                <IconSymbol name="lock.shield" size={48} color="#fff" />
-                            </View>
+                            <Image source={require('@/assets/images/logo-mark.png')} style={{ width: 64, height: 64, borderRadius: 16, marginBottom: 16 }} accessibilityLabel="Solalys" />
                             <Text className="text-white text-3xl font-bold mb-2">
                                 Nouveau mot de passe
                             </Text>
@@ -160,7 +154,7 @@ const ResetPasswordScreen = () => {
                         </View>
 
                         {/* Form Card */}
-                        <View className="bg-white/95 backdrop-blur-xl rounded-3xl p-6 shadow-xl">
+                        <View className="bg-white rounded-3xl p-6">
                             <View className="gap-5">
                                 {/* Token - seulement visible si pas fourni dans l'URL */}
                                 {!params.token && (
@@ -216,12 +210,7 @@ const ResetPasswordScreen = () => {
                                     onPress={handleSubmit}
                                     disabled={isLoading}
                                 >
-                                    <LinearGradient
-                                        colors={isLoading ? ['#9ca3af', '#9ca3af'] : ['#2345C2', '#3A5FE0']}
-                                        start={{ x: 0, y: 0 }}
-                                        end={{ x: 1, y: 0 }}
-                                        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 16 }}
-                                    />
+                                    <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 16, backgroundColor: isLoading ? '#9ca3af' : BRAND.blue }} />
                                     {isLoading ? (
                                         <>
                                             <ActivityIndicator color="#fff" />

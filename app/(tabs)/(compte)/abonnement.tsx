@@ -373,7 +373,7 @@ export default function AbonnementScreen() {
           {hasAnyPackage && (
             <View className="items-center gap-2">
               <Text className="text-[11px] text-gray-400 dark:text-gray-500 text-center leading-4 px-4">
-                L'abonnement se renouvelle automatiquement sauf annulation au moins 24h avant la fin de la période en cours, dans les réglages de votre compte App Store / Google Play.
+                L’abonnement se renouvelle automatiquement sauf annulation au moins 24h avant la fin de la période en cours, dans les réglages de votre compte App Store / Google Play.
               </Text>
               <View className="flex-row gap-4">
                 <Pressable onPress={() => openSitePage('cgu')}>

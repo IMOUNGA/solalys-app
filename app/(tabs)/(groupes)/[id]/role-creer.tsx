@@ -131,7 +131,7 @@ export default function CreateGroupRoleScreen() {
           <View className="flex-row items-start gap-2 bg-brand-50 dark:bg-brand-950 rounded-xl p-3">
             <IconSymbol name="info.circle.fill" size={16} color={BRAND.blue} />
             <Text className="flex-1 text-xs text-brand-600 dark:text-brand-300 leading-4">
-              Un seul membre peut être Président par groupe. Les autres rôles n'ont pas de limite.
+              Un seul membre peut être Président par groupe. Les autres rôles n’ont pas de limite.
             </Text>
           </View>
 

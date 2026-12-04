@@ -62,7 +62,7 @@ export default function CreateOpportunityScreen() {
         <ScrollView contentContainerStyle={{ padding: 16, gap: 20 }} keyboardShouldPersistTaps="handled">
           <View className="bg-white rounded-2xl p-4 gap-4">
           <View className="gap-2">
-            <Text className="text-xs font-semibold text-gray-500">Type d'opportunité</Text>
+            <Text className="text-xs font-semibold text-gray-500">Type d’opportunité</Text>
             <View className="flex-row flex-wrap gap-2">
               {OPPORTUNITY_TYPES.map((t) => (
                 <Pressable

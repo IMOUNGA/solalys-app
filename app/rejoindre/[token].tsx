@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, ActivityIndicator, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
+import { BRAND } from '@/lib/brand';
 import { LinearGradient } from 'expo-linear-gradient';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useAppDispatch, useAppSelector } from '@/hooks/useRedux';
@@ -86,7 +87,7 @@ export default function JoinGroupScreen() {
     return (
       <SafeAreaView style={{ flex: 1 }} className="bg-white dark:bg-gray-950">
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#2345C2" />
+          <ActivityIndicator size="large" color={BRAND.blue} />
         </View>
       </SafeAreaView>
     );
@@ -127,17 +128,17 @@ export default function JoinGroupScreen() {
               </Pressable>
             ) : (
               <Pressable onPress={handleJoin} disabled={joining} className={`rounded-2xl overflow-hidden ${joining ? 'opacity-60' : 'active:opacity-90'}`}>
-                <LinearGradient colors={['#2345C2', '#3A5FE0']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingVertical: 16 }}>
+                <View style={{ backgroundColor: BRAND.blue, paddingVertical: 16 }}>
                   <Text className="text-white text-center font-bold text-base">{joining ? 'Un instant...' : 'Rejoindre le groupe'}</Text>
-                </LinearGradient>
+                </View>
               </Pressable>
             )
           ) : (
             <>
               <Pressable onPress={() => goToAuth('sign-up')} className="rounded-2xl overflow-hidden active:opacity-90">
-                <LinearGradient colors={['#2345C2', '#3A5FE0']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingVertical: 16 }}>
+                <View style={{ backgroundColor: BRAND.blue, paddingVertical: 16 }}>
                   <Text className="text-white text-center font-bold text-base">{'Créer mon compte et rejoindre'}</Text>
-                </LinearGradient>
+                </View>
               </Pressable>
               <Pressable onPress={() => goToAuth('sign-in')} className="rounded-2xl border border-gray-200 dark:border-gray-800 py-4 active:opacity-80">
                 <Text className="text-center font-semibold text-gray-900 dark:text-white">{"J'ai déjà un compte"}</Text>

@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Pressable, Text, View, Dimensions, Image } from 'react-native';
 import { Link, router } from 'expo-router';
+import { BRAND } from '@/lib/brand';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ThemedText } from '@/components/themed-text';
 import { IconSymbol } from '@/components/ui/icon-symbol';
@@ -41,23 +42,17 @@ const AuthLandingScreen = () => {
                         Bienvenue sur Solalys
                     </Text>
                     <Text className="text-white/90 text-center text-base mb-8 leading-6">
-                        Rejoignez des événements et des groupes près de chez vous
+                        Groupes et réunions d’entrepreneurs autour de vous
                     </Text>
 
                     {/* Boutons d'authentification */}
                     <View className="gap-4" style={{ width: width - 48, maxWidth: 480 }}>
                         {/* Bouton Se connecter */}
                         <Link href="/(auth)/sign-in" asChild>
-                            <Pressable className="py-4 px-6 rounded-2xl active:opacity-80 shadow-lg">
-                                <LinearGradient
-                                    colors={['#2345C2', '#3A5FE0']}
-                                    start={{ x: 0, y: 0 }}
-                                    end={{ x: 1, y: 0 }}
-                                    style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 16 }}
-                                />
+                            <Pressable className="py-4 px-6 rounded-2xl active:opacity-80" style={{ backgroundColor: BRAND.gold }}>
                                 <View className="flex-row items-center justify-center gap-3">
-                                    <IconSymbol name="person.circle.fill" size={24} color="#fff" />
-                                    <Text className="text-white text-center font-bold text-lg">
+                                    <IconSymbol name="person.circle.fill" size={24} color="#5A3D00" />
+                                    <Text className="text-center font-bold text-lg" style={{ color: '#5A3D00' }}>
                                         Se connecter
                                     </Text>
                                 </View>
@@ -66,9 +61,9 @@ const AuthLandingScreen = () => {
 
                         {/* Bouton Créer un compte */}
                         <Link href="/(auth)/sign-up" asChild>
-                            <Pressable className="bg-white/95 py-4 px-6 rounded-2xl active:bg-white shadow-md">
+                            <Pressable className="bg-white py-4 px-6 rounded-2xl active:opacity-90">
                                 <View className="flex-row items-center justify-center gap-3">
-                                    <IconSymbol name="person.badge.plus.fill" size={24} color="#2345C2" />
+                                    <IconSymbol name="person.badge.plus.fill" size={24} color={BRAND.blue} />
                                     <Text className="text-brand-600 text-center font-bold text-lg">
                                         Créer un compte
                                     </Text>

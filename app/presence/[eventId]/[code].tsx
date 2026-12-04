@@ -3,6 +3,8 @@ import { View, Text, Pressable, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
+import { LinearGradient } from 'expo-linear-gradient';
+import { BRAND } from '@/lib/brand';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useAppSelector } from '@/hooks/useRedux';
 import { apiService } from '@/services/apiService';
@@ -47,42 +49,55 @@ export default function CheckInScreen() {
 
   const goToEvent = () => router.replace(`/(tabs)/(trouver)/${eventId}` as any);
 
+  // Même univers que l'écran du QR code : dégradé bleu, carte blanche au centre.
   return (
-    <SafeAreaView style={{ flex: 1 }} className="bg-white dark:bg-gray-950">
-      <View className="flex-1 items-center justify-center px-8">
-        {!result && !error && (
-          <>
-            <ActivityIndicator size="large" color="#2345C2" />
-            <Text className="text-gray-500 dark:text-gray-400 mt-4">Enregistrement de votre présence...</Text>
-          </>
-        )}
-        {result && (
-          <>
-            <View className={`rounded-full p-6 ${result.status === 'late' ? 'bg-amber-100' : 'bg-green-100'}`}>
-              <IconSymbol name="checkmark.circle.fill" size={64} color={result.status === 'late' ? '#D97706' : '#16A34A'} />
-            </View>
-            <Text className="text-2xl font-extrabold text-gray-900 dark:text-white mt-6 text-center">
-              {result.already ? 'Présence déjà enregistrée' : 'Bienvenue !'}
-            </Text>
-            <Text className="text-base text-gray-600 dark:text-gray-300 mt-2 text-center">
-              {`${ATTENDANCE_LABEL[result.status]} · ${result.eventName}`}
-            </Text>
-          </>
-        )}
-        {error && (
-          <>
-            <View className="rounded-full p-6 bg-red-100">
-              <IconSymbol name="xmark.circle.fill" size={64} color="#DC2626" />
-            </View>
-            <Text className="text-lg font-bold text-gray-900 dark:text-white mt-6 text-center">{error}</Text>
-          </>
-        )}
-        {(result || error) && (
-          <Pressable onPress={goToEvent} className="mt-8 px-6 py-3 rounded-xl bg-brand active:opacity-80">
-            <Text className="text-white font-semibold">{'Voir la réunion'}</Text>
-          </Pressable>
-        )}
-      </View>
-    </SafeAreaView>
+    <LinearGradient colors={[BRAND.blue, BRAND.blueLighter]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1 }}>
+      <SafeAreaView style={{ flex: 1 }}>
+        <View className="flex-1 items-center justify-center px-6">
+          <View className="bg-white rounded-3xl p-8 items-center self-stretch">
+            {!result && !error && (
+              <>
+                <ActivityIndicator size="large" color={BRAND.blue} />
+                <Text className="text-gray-500 mt-4 text-center">Enregistrement de votre présence…</Text>
+              </>
+            )}
+            {result && (
+              <>
+                <View className="rounded-full p-5" style={{ backgroundColor: result.status === 'late' ? '#FFF6E0' : '#EEF2FF' }}>
+                  <IconSymbol
+                    name="checkmark.circle.fill"
+                    size={56}
+                    color={result.status === 'late' ? BRAND.gold : BRAND.blue}
+                  />
+                </View>
+                <Text className="text-2xl font-extrabold text-gray-900 mt-5 text-center">
+                  {result.already ? 'Présence déjà enregistrée' : 'Bienvenue !'}
+                </Text>
+                <Text className="text-base text-gray-600 mt-2 text-center">
+                  {`${ATTENDANCE_LABEL[result.status]} · ${result.eventName}`}
+                </Text>
+              </>
+            )}
+            {error && (
+              <>
+                <View className="rounded-full p-5 bg-red-50">
+                  <IconSymbol name="xmark.circle.fill" size={56} color="#DC2626" />
+                </View>
+                <Text className="text-lg font-bold text-gray-900 mt-5 text-center">{error}</Text>
+              </>
+            )}
+            {(result || error) && (
+              <Pressable
+                onPress={goToEvent}
+                className="mt-6 self-stretch rounded-2xl py-3.5 active:opacity-90"
+                style={{ backgroundColor: BRAND.blue }}
+              >
+                <Text className="text-white text-center font-bold text-base">Voir la réunion</Text>
+              </Pressable>
+            )}
+          </View>
+        </View>
+      </SafeAreaView>
+    </LinearGradient>
   );
 }

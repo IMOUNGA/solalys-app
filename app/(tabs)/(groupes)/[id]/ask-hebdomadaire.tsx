@@ -216,7 +216,7 @@ export default function WeeklyAskScreen() {
                   <IconSymbol name="bubble.left.and.bubble.right.fill" size={28} color={BRAND.blue} />
                 </View>
                 <Text className="text-gray-900 dark:text-white font-semibold text-base mb-1 text-center">
-                  Personne d'autre n'a encore publié cette semaine
+                  Personne d’autre n’a encore publié cette semaine
                 </Text>
                 <Text className="text-gray-500 dark:text-gray-400 text-center text-sm">
                   Soyez le premier à partager ce que vous recherchez

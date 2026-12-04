@@ -329,7 +329,7 @@ export default function GuestsScreen() {
                 Aucun invité à venir
               </Text>
               <Text className="text-gray-500 dark:text-gray-400 text-center">
-                N'importe quel membre peut proposer un invité — la demande sera validée par la gouvernance du groupe
+                N’importe quel membre peut proposer un invité — la demande sera validée par la gouvernance du groupe
               </Text>
             </View>
           }
@@ -365,7 +365,7 @@ export default function GuestsScreen() {
                 </View>
                 {item.metier && <Text className="text-xs text-gray-500 dark:text-gray-400">{item.metier}</Text>}
                 {item.feedback && (
-                  <Text className="text-sm text-brand-600 dark:text-brand-300 italic mt-1.5">"{item.feedback}"</Text>
+                  <Text className="text-sm text-brand-600 dark:text-brand-300 italic mt-1.5">« {item.feedback} »</Text>
                 )}
               </View>
             );
@@ -379,7 +379,7 @@ export default function GuestsScreen() {
                 Accès réservé
               </Text>
               <Text className="text-gray-500 dark:text-gray-400 text-center">
-                Tu n'as pas encore d'invité passé en relance — dès qu'un de tes invités sera marqué venu, tu pourras suivre son évolution ici.
+                Vous n’avez pas encore d’invité en relance : dès qu’un de vos invités sera marqué venu, vous pourrez suivre son évolution ici.
               </Text>
             </View>
           }
@@ -439,7 +439,7 @@ export default function GuestsScreen() {
                   )}
                   {item.feedback && !isExpanded && (
                     <Text className="text-sm text-brand-600 dark:text-brand-300 italic mt-1" numberOfLines={2}>
-                      "{item.feedback}"
+                      « {item.feedback} »
                     </Text>
                   )}
 
@@ -482,7 +482,7 @@ export default function GuestsScreen() {
                       </View>
 
                       <View className="gap-1.5">
-                        <Text className="text-xs font-semibold text-gray-500 dark:text-gray-400">Avis de l'invité</Text>
+                        <Text className="text-xs font-semibold text-gray-500 dark:text-gray-400">Avis de l’invité</Text>
                         <TextInput
                           value={feedbackDraft}
                           onChangeText={setFeedbackDraft}

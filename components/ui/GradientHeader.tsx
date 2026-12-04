@@ -12,8 +12,11 @@ export function GradientHeader({
   right,
   children,
   onBack,
+  backIcon = 'chevron.left',
 }: {
   title: string;
+  /** Icône du bouton de retour (ex. « xmark » pour quitter un mode). */
+  backIcon?: 'chevron.left' | 'xmark';
   /** Retour personnalisé (sinon router.back()). */
   onBack?: () => void;
   subtitle?: string;
@@ -31,7 +34,7 @@ export function GradientHeader({
               className="bg-white/20 rounded-full w-9 h-9 items-center justify-center"
               accessibilityLabel="Retour"
             >
-              <IconSymbol name="chevron.left" size={18} color="#fff" />
+              <IconSymbol name={backIcon} size={18} color="#fff" />
             </Pressable>
             {right}
           </View>

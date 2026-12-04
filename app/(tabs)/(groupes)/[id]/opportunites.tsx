@@ -224,7 +224,7 @@ export default function OpportunitiesScreen() {
                 ))}
               </View>
             ) : (
-              <Text className="text-xs text-gray-400 dark:text-gray-500">Personne pour l'instant</Text>
+              <Text className="text-xs text-gray-400 dark:text-gray-500">Personne pour l’instant</Text>
             )}
           </View>
         )}

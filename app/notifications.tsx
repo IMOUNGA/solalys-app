@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Text, FlatList, Pressable, ActivityIndicator, SafeAreaView, RefreshControl } from 'react-native';
+import { View, Text, FlatList, Pressable, ActivityIndicator, RefreshControl } from 'react-native';
 import { Swipeable } from 'react-native-gesture-handler';
 import { router } from 'expo-router';
+import { BRAND } from '@/lib/brand';
+import { GradientHeader } from '@/components/ui/GradientHeader';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useConfirmAlert } from '@/hooks/useAlert';
 import { apiService } from '@/services/apiService';
@@ -11,8 +13,8 @@ import { openNotificationTarget } from '@/lib/notificationLink';
 const TYPE_ICON: Record<AppNotification['type'], { name: any; color: string }> = {
   event_reminder: { name: 'calendar', color: '#2345C2' },
   guest_visit_reminder: { name: 'person.crop.circle.badge.plus', color: '#2345C2' },
-  guest_followup_reminder: { name: 'hourglass', color: '#F59E0B' },
-  guest_request_validated: { name: 'checkmark.circle.fill', color: '#10B981' },
+  guest_followup_reminder: { name: 'hourglass', color: '#E39B12' },
+  guest_request_validated: { name: 'checkmark.circle.fill', color: '#2345C2' },
   guest_request_rejected: { name: 'xmark.circle.fill', color: '#9CA3AF' },
 };
 
@@ -133,55 +135,56 @@ export default function NotificationsScreen() {
   const unreadCount = notifications.filter((n) => !n.read).length;
 
   return (
-    <SafeAreaView style={{ flex: 1 }} className="bg-gray-50 dark:bg-gray-950">
-      <View className="flex-row items-center gap-3 px-5 py-4 bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800">
-        <Pressable
-          onPress={() => (selectMode ? exitSelectMode() : router.back())}
-          className="w-9 h-9 items-center justify-center -ml-2"
-        >
-          <IconSymbol name={selectMode ? 'xmark' : 'chevron.left'} size={22} color="#000" />
-        </Pressable>
-        <Text className="text-lg font-bold text-gray-900 dark:text-white flex-1">
-          {selectMode ? `${selectedIds.size} sélectionnée${selectedIds.size > 1 ? 's' : ''}` : 'Notifications'}
-        </Text>
+    <View style={{ flex: 1 }} className="bg-gray-100">
+      <GradientHeader
+        title={selectMode ? `${selectedIds.size} sélectionnée${selectedIds.size > 1 ? 's' : ''}` : 'Notifications'}
+        subtitle={!selectMode && unreadCount > 0 ? `${unreadCount} non lue${unreadCount > 1 ? 's' : ''}` : undefined}
+        onBack={() => (selectMode ? exitSelectMode() : router.back())}
+        backIcon={selectMode ? 'xmark' : 'chevron.left'}
+        right={
+          selectMode ? (
+            <View className="flex-row items-center gap-3">
+              <Pressable onPress={toggleSelectAll} className="rounded-full px-3 py-2 active:opacity-70" style={{ backgroundColor: 'rgba(255,255,255,0.2)' }}>
+                <Text className="text-xs font-semibold text-white">{selectedIds.size === notifications.length ? 'Aucune' : 'Tout'}</Text>
+              </Pressable>
+              <Pressable
+                onPress={handleDeleteSelected}
+                disabled={selectedIds.size === 0}
+                className="w-9 h-9 rounded-full items-center justify-center active:opacity-70"
+                style={{ backgroundColor: 'rgba(255,255,255,0.2)', opacity: selectedIds.size === 0 ? 0.5 : 1 }}
+                accessibilityLabel="Supprimer la sélection"
+              >
+                <IconSymbol name="trash" size={18} color="#fff" />
+              </Pressable>
+            </View>
+          ) : (
+            <View className="flex-row items-center gap-2">
+              {unreadCount > 0 && (
+                <Pressable onPress={handleMarkAllRead} className="rounded-full px-3 py-2 active:opacity-70" style={{ backgroundColor: 'rgba(255,255,255,0.2)' }}>
+                  <Text className="text-xs font-semibold text-white">Tout lire</Text>
+                </Pressable>
+              )}
+              {notifications.length > 0 && (
+                <Pressable onPress={() => setSelectMode(true)} className="rounded-full px-3 py-2 active:opacity-70" style={{ backgroundColor: 'rgba(255,255,255,0.2)' }}>
+                  <Text className="text-xs font-semibold text-white">Sélectionner</Text>
+                </Pressable>
+              )}
+            </View>
+          )
+        }
+      />
 
-        {selectMode ? (
-          <View className="flex-row items-center gap-4">
-            <Pressable onPress={toggleSelectAll} className="active:opacity-70">
-              <Text className="text-xs font-semibold text-brand-600">
-                {selectedIds.size === notifications.length ? 'Aucune' : 'Tout'}
-              </Text>
-            </Pressable>
-            <Pressable onPress={handleDeleteSelected} disabled={selectedIds.size === 0} className="active:opacity-70">
-              <IconSymbol name="trash" size={20} color={selectedIds.size === 0 ? '#D1D5DB' : '#EF4444'} />
-            </Pressable>
-          </View>
-        ) : (
-          <View className="flex-row items-center gap-4">
-            {unreadCount > 0 && (
-              <Pressable onPress={handleMarkAllRead} className="active:opacity-70">
-                <Text className="text-xs font-semibold text-brand-600">Tout lire</Text>
-              </Pressable>
-            )}
-            {notifications.length > 0 && (
-              <Pressable onPress={() => setSelectMode(true)} className="active:opacity-70">
-                <Text className="text-xs font-semibold text-gray-500">Sélectionner</Text>
-              </Pressable>
-            )}
-          </View>
-        )}
-      </View>
 
       {loading ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#2345C2" />
+          <ActivityIndicator size="large" color={BRAND.blue} />
         </View>
       ) : (
         <FlatList
           data={notifications}
           keyExtractor={(item) => String(item.id)}
-          contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#2345C2" />}
+          contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={BRAND.blue} />}
           renderItem={({ item }) => {
             const icon = TYPE_ICON[item.type] ?? { name: 'bell', color: '#6B7280' };
             const isSelected = selectedIds.has(item.id);
@@ -189,13 +192,11 @@ export default function NotificationsScreen() {
             const card = (
               <Pressable onPress={() => handlePress(item)} className="active:opacity-80">
                 <View
-                  className="flex-row items-center gap-3 bg-white dark:bg-gray-900 rounded-2xl p-4"
-                  style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2 }}
-                >
+                  className="flex-row items-center gap-3 bg-white rounded-2xl p-4">
                   {selectMode && (
                     <View
                       className="w-5 h-5 rounded-full items-center justify-center border-2"
-                      style={{ backgroundColor: isSelected ? '#2345C2' : 'transparent', borderColor: isSelected ? '#2345C2' : '#D1D5DB' }}
+                      style={{ backgroundColor: isSelected ? BRAND.blue : 'transparent', borderColor: isSelected ? BRAND.blue : '#D1D5DB' }}
                     >
                       {isSelected && <IconSymbol name="checkmark" size={11} color="#fff" />}
                     </View>
@@ -247,11 +248,11 @@ export default function NotificationsScreen() {
             );
           }}
           ListEmptyComponent={
-            <View className="items-center justify-center py-20 px-8">
-              <View className="bg-white dark:bg-gray-900 rounded-full p-6 mb-4">
-                <IconSymbol name="bell" size={40} color="#9CA3AF" />
+            <View className="bg-white rounded-2xl p-6 items-center">
+              <View className="bg-brand-50 rounded-full p-4 mb-3">
+                <IconSymbol name="bell" size={28} color={BRAND.blue} />
               </View>
-              <Text className="text-gray-900 dark:text-white font-semibold text-lg mb-1 text-center">
+              <Text className="text-lg font-bold text-gray-900 text-center mb-1">
                 Aucune notification
               </Text>
               <Text className="text-gray-500 dark:text-gray-400 text-center">
@@ -261,6 +262,6 @@ export default function NotificationsScreen() {
           }
         />
       )}
-    </SafeAreaView>
+    </View>
   );
 }

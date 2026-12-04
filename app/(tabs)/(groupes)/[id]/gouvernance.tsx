@@ -343,7 +343,7 @@ export default function GouvernanceScreen() {
                   Gestion des rôles et des membres
                 </Text>
                 <Text className="text-xs text-amber-700/80 dark:text-amber-400/70 mt-0.5">
-                  Nécessite l'abonnement Organisateur
+                  Nécessite l’abonnement Organisateur
                 </Text>
               </View>
               <IconSymbol name="chevron.right" size={18} color="#D97706" />
