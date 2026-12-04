@@ -278,7 +278,7 @@ const CompteScreen = () => {
                 </View>
 
                 <MenuGroup title="Mon activité">
-                    <MenuItem icon="chart.line.uptrend.xyaxis" label="Dashboard" onPress={() => router.push('/(tabs)/(compte)/dashboard' as any)} />
+                    <MenuItem icon="chart.line.uptrend.xyaxis" label="Mon activité" onPress={() => router.push('/(tabs)/(compte)/dashboard' as any)} />
                     <MenuItem
                         icon="star.fill"
                         label="Mon abonnement"

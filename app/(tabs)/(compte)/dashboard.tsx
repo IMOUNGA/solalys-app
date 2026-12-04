@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, ScrollView, FlatList, Pressable, ActivityIndicator, SafeAreaView, RefreshControl, Modal } from 'react-native';
+import { View, Text, ScrollView, FlatList, Pressable, ActivityIndicator, RefreshControl, Modal } from 'react-native';
 import { router } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Avatar } from '@/components/Avatar';
+import { GradientHeader } from '@/components/ui/GradientHeader';
+import { FormBlock } from '@/components/event/form/FormBlock';
+import { BRAND } from '@/lib/brand';
 import { useAppDispatch, useAppSelector } from '@/hooks/useRedux';
 import { useConfirmAlert, useErrorAlert } from '@/hooks/useAlert';
 import { apiService } from '@/services/apiService';
@@ -274,171 +276,148 @@ export default function DashboardScreen() {
   const renderCaTab = () => {
     if (!hasPro) {
       return (
-        <View className="flex-1 items-center justify-center px-8 py-16">
-          <View className="bg-white dark:bg-gray-900 rounded-full p-6 mb-4">
-            <IconSymbol name="lock.fill" size={36} color="#9CA3AF" />
+        <View className="bg-white rounded-2xl mx-4 mt-3 p-6 items-center">
+          <View className="bg-gold-50 rounded-full p-4 mb-3">
+            <IconSymbol name="lock.fill" size={28} color={BRAND.gold} />
           </View>
-          <Text className="text-gray-900 dark:text-white font-semibold text-lg mb-1 text-center">
-            Abonnement requis
-          </Text>
-          <Text className="text-gray-500 dark:text-gray-400 text-center mb-5">
-            Le suivi du CA (recommandations, dashboard personnel) nécessite un abonnement Pro ou supérieur.
+          <Text className="text-lg font-bold text-gray-900 text-center mb-1">Suivez le CA que vous génère Solalys</Text>
+          <Text className="text-sm text-gray-500 text-center mb-5">
+            Le suivi du CA (recommandations conclues, tableau personnel) est inclus dans les formules Pro et Organisateur.
           </Text>
           <Pressable
             onPress={() => router.push('/(tabs)/(compte)/abonnement' as any)}
-            className="bg-green-500 rounded-full px-5 py-3 active:opacity-80"
+            className="self-stretch rounded-2xl py-3.5 active:opacity-90"
+            style={{ backgroundColor: BRAND.blue }}
           >
-            <Text className="text-white font-bold text-sm">Voir les offres</Text>
+            <Text className="text-white text-center font-bold text-base">Voir les offres</Text>
           </Pressable>
         </View>
       );
     }
 
+    const hasEntries = !!caDashboard && caDashboard.entries.length > 0;
+    const history = caDashboard ? (selectedYear ? caDashboard.entries : caDashboard.entries.slice(0, 20)) : [];
+
     return (
-    <ScrollView
-      contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#10B981" />}
-    >
-      <View className="flex-row items-center gap-2 mb-4">
-        <Pressable
-          onPress={() => setYearPickerVisible(true)}
-          className="flex-row items-center gap-1 bg-gray-100 dark:bg-gray-800 rounded-full px-3 py-2 active:opacity-70"
-        >
-          <Text className="text-xs font-semibold text-gray-700 dark:text-gray-300">
-            {selectedYear ?? 'Toutes années'}
-          </Text>
-          <IconSymbol name="chevron.down" size={12} color="#6B7280" />
-        </Pressable>
-        <Pressable
-          onPress={handleExportCsv}
-          disabled={isExporting || !caDashboard || caDashboard.entries.length === 0}
-          className={`flex-row items-center gap-1.5 bg-gray-100 dark:bg-gray-800 rounded-full px-3 py-2 ${isExporting ? 'opacity-50' : 'active:opacity-70'}`}
-        >
-          <IconSymbol name="square.and.arrow.up" size={16} color="#10B981" />
-          <Text className="text-xs font-semibold text-green-600 dark:text-green-400">CSV</Text>
-        </Pressable>
-      </View>
-
-      <LinearGradient
-        colors={['#2345C2', '#3A5FE0']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={{ borderRadius: 24, padding: 24, marginBottom: 24 }}
+      <ScrollView
+        contentContainerStyle={{ paddingTop: 12, paddingBottom: 40 }}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={BRAND.blue} />}
       >
-        <Text className="text-white/80 text-sm font-medium mb-1">
-          CA généré via Solalys {selectedYear ? `en ${selectedYear}` : '(toutes années)'}
-        </Text>
-        <Text className="text-white text-4xl font-bold">{formatMoney(caDashboard?.total || 0)}</Text>
-        <Text className="text-white/70 text-xs mt-3">
-          Visible uniquement par vous — tous vos groupes confondus
-        </Text>
-      </LinearGradient>
-
-      {!caDashboard || caDashboard.total === 0 ? (
-        <View className="items-center justify-center py-10 px-8">
-          <View className="bg-gray-100 dark:bg-gray-900 rounded-full p-6 mb-4">
-            <IconSymbol name="chart.line.uptrend.xyaxis" size={40} color="#9CA3AF" />
+        {/* Total, période et export réunis */}
+        <View className="bg-white rounded-2xl mx-4 mb-3 p-4">
+          <View className="flex-row items-center justify-between">
+            <Text className="text-sm text-gray-500">CA généré via Solalys</Text>
+            <Pressable
+              onPress={() => setYearPickerVisible(true)}
+              className="flex-row items-center gap-1 bg-brand-50 rounded-full px-3 py-1.5 active:opacity-70"
+              hitSlop={6}
+            >
+              <Text className="text-xs font-semibold" style={{ color: BRAND.blue }}>
+                {selectedYear ?? 'Toutes années'}
+              </Text>
+              <IconSymbol name="chevron.down" size={11} color={BRAND.blue} />
+            </Pressable>
           </View>
-          <Text className="text-gray-900 dark:text-white font-semibold text-lg mb-1 text-center">
-            Pas encore de CA enregistré
+          <Text className="text-4xl font-extrabold mt-1" style={{ color: BRAND.blue }}>
+            {formatMoney(caDashboard?.total || 0)}
           </Text>
-          <Text className="text-gray-500 dark:text-gray-400 text-center">
-            Depuis un groupe, ouvrez "Recommandations & CA" pour ajouter votre premier CA ou marquer une recommandation convertie
-          </Text>
+          <Text className="text-xs text-gray-400 mt-1">Visible par vous seul · tous vos groupes</Text>
+          {hasEntries && (
+            <Pressable
+              onPress={handleExportCsv}
+              disabled={isExporting}
+              className={`flex-row items-center gap-1.5 self-start mt-3 ${isExporting ? 'opacity-50' : 'active:opacity-60'}`}
+            >
+              <IconSymbol name="square.and.arrow.up" size={15} color={BRAND.blue} />
+              <Text className="text-sm font-semibold" style={{ color: BRAND.blue }}>
+                {isExporting ? 'Export…' : 'Exporter en CSV'}
+              </Text>
+            </Pressable>
+          )}
         </View>
-      ) : (
-        <>
-          <View className="mb-6">
-            <Text className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-3">
-              Par groupe
-            </Text>
-            <View className="gap-3">
-              {caDashboard.byGroup.map((g) => (
-                <View key={g.groupId}>
-                  <View className="flex-row items-center justify-between mb-1">
-                    <Text className="text-sm font-semibold text-gray-800 dark:text-gray-200">{g.groupName}</Text>
-                    <Text className="text-sm font-bold text-gray-900 dark:text-white">{formatMoney(g.total)}</Text>
-                  </View>
-                  <View className="h-2 bg-gray-100 dark:bg-gray-900 rounded-full overflow-hidden">
-                    <View
-                      className="h-2 bg-green-500 rounded-full"
-                      style={{ width: `${Math.max(6, (g.total / maxGroupTotal) * 100)}%` }}
-                    />
-                  </View>
-                </View>
-              ))}
+
+        {!caDashboard || caDashboard.total === 0 ? (
+          <View className="bg-white rounded-2xl mx-4 p-6 items-center">
+            <View className="bg-brand-50 rounded-full p-4 mb-3">
+              <IconSymbol name="chart.line.uptrend.xyaxis" size={28} color={BRAND.blue} />
             </View>
+            <Text className="text-lg font-bold text-gray-900 text-center mb-1">Pas encore de CA enregistré</Text>
+            <Text className="text-sm text-gray-500 text-center">
+              Depuis un groupe, ouvrez « Recos et CA » pour noter votre premier CA ou une recommandation conclue.
+            </Text>
           </View>
-
-          <View className="mb-6">
-            <Pressable
-              onPress={() => setByPersonOpen((v) => !v)}
-              className="flex-row items-center justify-between mb-3 active:opacity-70"
-            >
-              <Text className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">
-                Par personne ({caDashboard.byPerson.length})
-              </Text>
-              <IconSymbol name={byPersonOpen ? 'chevron.up' : 'chevron.down'} size={14} color="#9CA3AF" />
-            </Pressable>
-            {byPersonOpen && (
+        ) : (
+          <>
+            <FormBlock title="Par groupe">
               <View className="gap-3">
-                {caDashboard.byPerson.map((p) => (
-                  <View key={p.userId ?? 'direct'} className="flex-row items-center gap-3">
-                    <Avatar name={p.userId ? `${p.firstname} ${p.lastname}` : 'CA'} size={36} />
-                    <View className="flex-1">
-                      <Text className="text-sm font-semibold text-gray-800 dark:text-gray-200">
-                        {p.userId ? `${p.firstname} ${p.lastname}` : p.firstname}
-                      </Text>
-                      <View className="h-1.5 bg-gray-100 dark:bg-gray-900 rounded-full overflow-hidden mt-1">
-                        <View
-                          className="h-1.5 bg-brand rounded-full"
-                          style={{ width: `${Math.max(6, (p.total / maxPersonTotal) * 100)}%` }}
-                        />
-                      </View>
+                {caDashboard.byGroup.map((g) => (
+                  <View key={g.groupId}>
+                    <View className="flex-row items-center justify-between mb-1">
+                      <Text className="text-sm text-gray-800 flex-1 mr-2" numberOfLines={1}>{g.groupName}</Text>
+                      <Text className="text-sm font-bold text-gray-900">{formatMoney(g.total)}</Text>
                     </View>
-                    <Text className="text-sm font-bold text-gray-900 dark:text-white">{formatMoney(p.total)}</Text>
+                    <View className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                      <View
+                        className="h-2 rounded-full"
+                        style={{ width: `${Math.max(6, (g.total / maxGroupTotal) * 100)}%`, backgroundColor: BRAND.gold }}
+                      />
+                    </View>
                   </View>
                 ))}
               </View>
-            )}
-          </View>
+            </FormBlock>
 
-          <View>
-            <Pressable
-              onPress={() => setHistoryOpen((v) => !v)}
-              className="flex-row items-center justify-between mb-3 active:opacity-70"
-            >
-              <Text className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">
-                Historique {selectedYear ? `(${caDashboard.entries.length})` : '(20 plus récents)'}
-              </Text>
-              <IconSymbol name={historyOpen ? 'chevron.up' : 'chevron.down'} size={14} color="#9CA3AF" />
-            </Pressable>
-            {historyOpen && (
-              <View className="gap-2">
-                {(selectedYear ? caDashboard.entries : caDashboard.entries.slice(0, 20)).map((entry) => (
-                  <View key={entry.id} className="flex-row items-center gap-3 bg-gray-50 dark:bg-gray-900 rounded-xl p-3">
-                    <View className="bg-green-100 dark:bg-green-950 rounded-full p-2">
-                      <IconSymbol name="checkmark.circle.fill" size={16} color="#10B981" />
+            <View className="bg-white rounded-2xl mx-4 mb-3 px-4 py-4">
+              <Pressable onPress={() => setByPersonOpen((v) => !v)} className="flex-row items-center justify-between active:opacity-70">
+                <Text className="text-xs font-bold text-brand tracking-wider">{`PAR PERSONNE (${caDashboard.byPerson.length})`}</Text>
+                <IconSymbol name={byPersonOpen ? 'chevron.up' : 'chevron.down'} size={14} color="#9CA3AF" />
+              </Pressable>
+              {byPersonOpen && (
+                <View className="gap-3 mt-3">
+                  {caDashboard.byPerson.map((p) => (
+                    <View key={p.userId ?? 'direct'} className="flex-row items-center gap-3">
+                      <Avatar name={p.userId ? `${p.firstname} ${p.lastname}` : 'CA'} size={32} />
+                      <View className="flex-1">
+                        <Text className="text-sm text-gray-800" numberOfLines={1}>
+                          {p.userId ? `${p.firstname} ${p.lastname}` : p.firstname}
+                        </Text>
+                        <View className="h-1.5 bg-gray-100 rounded-full overflow-hidden mt-1">
+                          <View
+                            className="h-1.5 bg-brand rounded-full"
+                            style={{ width: `${Math.max(6, (p.total / maxPersonTotal) * 100)}%` }}
+                          />
+                        </View>
+                      </View>
+                      <Text className="text-sm font-bold text-gray-900">{formatMoney(p.total)}</Text>
                     </View>
+                  ))}
+                </View>
+              )}
+            </View>
+
+            <View className="bg-white rounded-2xl mx-4 mb-3 px-4 py-4">
+              <Pressable onPress={() => setHistoryOpen((v) => !v)} className="flex-row items-center justify-between active:opacity-70">
+                <Text className="text-xs font-bold text-brand tracking-wider">
+                  {selectedYear ? `HISTORIQUE (${caDashboard.entries.length})` : 'HISTORIQUE (20 PLUS RÉCENTS)'}
+                </Text>
+                <IconSymbol name={historyOpen ? 'chevron.up' : 'chevron.down'} size={14} color="#9CA3AF" />
+              </Pressable>
+              {historyOpen &&
+                history.map((entry, i) => (
+                  <View key={entry.id} className={`flex-row items-center gap-3 py-2.5 ${i === 0 ? 'mt-1' : 'border-t border-gray-100'}`}>
                     <View className="flex-1">
-                      <Text className="text-sm font-medium text-gray-800 dark:text-gray-200" numberOfLines={1}>
-                        {entry.description}
-                      </Text>
-                      <Text className="text-xs text-gray-500 dark:text-gray-400">
-                        {entry.group?.name} · {formatDate(entry.convertedat)}
+                      <Text className="text-sm text-gray-900" numberOfLines={1}>{entry.description}</Text>
+                      <Text className="text-xs text-gray-500 mt-0.5" numberOfLines={1}>
+                        {[entry.group?.name, formatDate(entry.convertedat)].filter(Boolean).join(' · ')}
                       </Text>
                     </View>
-                    <Text className="text-sm font-bold text-green-600 dark:text-green-400">
-                      {formatMoney(entry.amount || 0)}
-                    </Text>
+                    <Text className="text-sm font-bold" style={{ color: BRAND.blue }}>{`+${formatMoney(entry.amount || 0)}`}</Text>
                   </View>
                 ))}
-              </View>
-            )}
-          </View>
-        </>
-      )}
-    </ScrollView>
+            </View>
+          </>
+        )}
+      </ScrollView>
     );
   };
 
@@ -446,8 +425,8 @@ export default function DashboardScreen() {
     <FlatList
       data={opportunities}
       keyExtractor={(item) => String(item.id)}
-      contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#2345C2" />}
+      contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={BRAND.blue} />}
       renderItem={({ item }) => {
         const info = opportunityTypeInfo(item.type);
         const isAuthor = Number(user?.id) === item.userId;
@@ -465,7 +444,6 @@ export default function DashboardScreen() {
           >
             <View
               className="bg-white dark:bg-gray-900 rounded-2xl p-4"
-              style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2 }}
             >
               <View className="flex-row items-center gap-2 mb-2">
                 <View className="flex-row items-center gap-1.5 bg-amber-50 dark:bg-amber-950 rounded-full px-2.5 py-1">
@@ -518,16 +496,12 @@ export default function DashboardScreen() {
         );
       }}
       ListEmptyComponent={
-        <View className="items-center justify-center py-16 px-8">
-          <View className="bg-white dark:bg-gray-900 rounded-full p-6 mb-4">
-            <IconSymbol name="lightbulb.fill" size={40} color="#9CA3AF" />
+        <View className="bg-white rounded-2xl p-6 items-center">
+          <View className="bg-brand-50 rounded-full p-4 mb-3">
+            <IconSymbol name="lightbulb.fill" size={28} color={BRAND.blue} />
           </View>
-          <Text className="text-gray-900 dark:text-white font-semibold text-lg mb-1 text-center">
-            Aucune opportunité
-          </Text>
-          <Text className="text-gray-500 dark:text-gray-400 text-center">
-            Les opportunités de tous vos groupes apparaîtront ici
-          </Text>
+          <Text className="text-lg font-bold text-gray-900 text-center mb-1">Aucune opportunité</Text>
+          <Text className="text-sm text-gray-500 text-center">Les opportunités de tous vos groupes apparaîtront ici.</Text>
         </View>
       }
     />
@@ -537,8 +511,8 @@ export default function DashboardScreen() {
     <FlatList
       data={guests}
       keyExtractor={(item) => String(item.id)}
-      contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#2345C2" />}
+      contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={BRAND.blue} />}
       ListHeaderComponent={
         guests.length > 0 ? (
           <Text className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-3">
@@ -560,7 +534,6 @@ export default function DashboardScreen() {
           >
             <View
               className="bg-white dark:bg-gray-900 rounded-2xl p-4"
-              style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2 }}
             >
               <View className="flex-row items-center justify-between mb-1">
                 <Text className="text-base font-bold text-gray-900 dark:text-white flex-1">
@@ -575,7 +548,7 @@ export default function DashboardScreen() {
               </Text>
               {item.feedback && (
                 <Text className="text-sm text-brand-600 dark:text-brand-300 italic mt-1.5" numberOfLines={2}>
-                  "{item.feedback}"
+                  {`« ${item.feedback} »`}
                 </Text>
               )}
             </View>
@@ -583,16 +556,12 @@ export default function DashboardScreen() {
         );
       }}
       ListEmptyComponent={
-        <View className="items-center justify-center py-16 px-8">
-          <View className="bg-white dark:bg-gray-900 rounded-full p-6 mb-4">
-            <IconSymbol name="person.crop.circle.badge.plus" size={40} color="#9CA3AF" />
+        <View className="bg-white rounded-2xl p-6 items-center">
+          <View className="bg-brand-50 rounded-full p-4 mb-3">
+            <IconSymbol name="person.crop.circle.badge.plus" size={28} color={BRAND.blue} />
           </View>
-          <Text className="text-gray-900 dark:text-white font-semibold text-lg mb-1 text-center">
-            Aucun invité proposé
-          </Text>
-          <Text className="text-gray-500 dark:text-gray-400 text-center">
-            Les invités que vous proposez, dans tous vos groupes, apparaîtront ici
-          </Text>
+          <Text className="text-lg font-bold text-gray-900 text-center mb-1">Aucun invité proposé</Text>
+          <Text className="text-sm text-gray-500 text-center">Les invités que vous proposez, dans tous vos groupes, apparaîtront ici.</Text>
         </View>
       }
     />
@@ -600,47 +569,43 @@ export default function DashboardScreen() {
 
   const isLoading = tab === 'ca' ? caLoading : tab === 'opportunities' ? oppLoading : guestsLoading;
 
-  return (
-    <SafeAreaView style={{ flex: 1 }} className="bg-gray-50 dark:bg-gray-950">
-      <View className="flex-row items-center gap-3 px-5 py-4 bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800">
-        <Pressable onPress={() => router.back()} className="w-9 h-9 items-center justify-center -ml-2">
-          <IconSymbol name="chevron.left" size={22} color="#000" />
-        </Pressable>
-        <Text className="text-lg font-bold text-gray-900 dark:text-white flex-1">Dashboard</Text>
-        <Pressable
-          onPress={handleCreatePress}
-          className="w-9 h-9 items-center justify-center bg-brand rounded-full active:opacity-80"
-        >
-          <IconSymbol name="plus" size={18} color="#fff" />
-        </Pressable>
-      </View>
+  const TABS: { key: DashboardTab; label: string }[] = [
+    { key: 'ca', label: 'CA' },
+    { key: 'opportunities', label: 'Opportunités' },
+    { key: 'guests', label: 'Invités' },
+  ];
 
-      <View className="flex-row gap-2 px-5 py-3 bg-white dark:bg-gray-900">
-        <Pressable
-          onPress={() => setTab('ca')}
-          className={`flex-1 py-2.5 rounded-xl ${tab === 'ca' ? 'bg-green-500' : 'bg-gray-100 dark:bg-gray-800'}`}
-        >
-          <Text className={`text-center font-semibold text-xs ${tab === 'ca' ? 'text-white' : 'text-gray-600 dark:text-gray-300'}`}>
-            Mon CA {CURRENT_YEAR}
-          </Text>
-        </Pressable>
-        <Pressable
-          onPress={() => setTab('opportunities')}
-          className={`flex-1 py-2.5 rounded-xl ${tab === 'opportunities' ? 'bg-brand' : 'bg-gray-100 dark:bg-gray-800'}`}
-        >
-          <Text className={`text-center font-semibold text-xs ${tab === 'opportunities' ? 'text-white' : 'text-gray-600 dark:text-gray-300'}`}>
-            Opportunités
-          </Text>
-        </Pressable>
-        <Pressable
-          onPress={() => setTab('guests')}
-          className={`flex-1 py-2.5 rounded-xl ${tab === 'guests' ? 'bg-brand' : 'bg-gray-100 dark:bg-gray-800'}`}
-        >
-          <Text className={`text-center font-semibold text-xs ${tab === 'guests' ? 'text-white' : 'text-gray-600 dark:text-gray-300'}`}>
-            Invités
-          </Text>
-        </Pressable>
-      </View>
+  return (
+    <View style={{ flex: 1 }} className="bg-gray-100">
+      <GradientHeader
+        title="Mon activité"
+        right={
+          <Pressable
+            onPress={handleCreatePress}
+            className="w-9 h-9 rounded-full items-center justify-center active:opacity-80"
+            style={{ backgroundColor: BRAND.gold }}
+            accessibilityLabel={CREATE_LABEL_BY_TAB[tab]}
+            hitSlop={6}
+          >
+            <IconSymbol name="plus" size={18} color="#5A3D00" />
+          </Pressable>
+        }
+      >
+        <View className="flex-row rounded-xl p-1 mt-4" style={{ backgroundColor: 'rgba(255,255,255,0.15)' }}>
+          {TABS.map((t) => (
+            <Pressable
+              key={t.key}
+              onPress={() => setTab(t.key)}
+              className="flex-1 py-2 rounded-lg"
+              style={tab === t.key ? { backgroundColor: '#fff' } : undefined}
+            >
+              <Text className="text-center text-sm font-semibold" style={{ color: tab === t.key ? BRAND.blue : '#fff' }}>
+                {t.label}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      </GradientHeader>
 
       <Modal visible={yearPickerVisible} transparent animationType="fade" onRequestClose={() => setYearPickerVisible(false)}>
         <Pressable className="flex-1 bg-black/40 items-center justify-center px-10" onPress={() => setYearPickerVisible(false)}>
@@ -654,22 +619,22 @@ export default function DashboardScreen() {
               <Pressable
                 key={year}
                 onPress={() => { setSelectedYear(year); setYearPickerVisible(false); }}
-                className={`flex-row items-center justify-between px-5 py-3 active:bg-gray-50 dark:active:bg-gray-800 ${selectedYear === year ? 'bg-green-50 dark:bg-green-950' : ''}`}
+                className={`flex-row items-center justify-between px-5 py-3 active:bg-gray-50 dark:active:bg-gray-800 ${selectedYear === year ? 'bg-brand-50' : ''}`}
               >
-                <Text className={`text-base ${selectedYear === year ? 'font-bold text-green-600 dark:text-green-400' : 'text-gray-800 dark:text-gray-200'}`}>
+                <Text className={`text-base ${selectedYear === year ? 'font-bold text-brand' : 'text-gray-800 dark:text-gray-200'}`}>
                   {year}
                 </Text>
-                {selectedYear === year && <IconSymbol name="checkmark" size={18} color="#10B981" />}
+                {selectedYear === year && <IconSymbol name="checkmark" size={18} color={BRAND.blue} />}
               </Pressable>
             ))}
             <Pressable
               onPress={() => { setSelectedYear(null); setYearPickerVisible(false); }}
-              className={`flex-row items-center justify-between px-5 py-3 border-t border-gray-100 dark:border-gray-800 active:bg-gray-50 dark:active:bg-gray-800 ${selectedYear === null ? 'bg-green-50 dark:bg-green-950' : ''}`}
+              className={`flex-row items-center justify-between px-5 py-3 border-t border-gray-100 dark:border-gray-800 active:bg-gray-50 dark:active:bg-gray-800 ${selectedYear === null ? 'bg-brand-50' : ''}`}
             >
-              <Text className={`text-base ${selectedYear === null ? 'font-bold text-green-600 dark:text-green-400' : 'text-gray-800 dark:text-gray-200'}`}>
+              <Text className={`text-base ${selectedYear === null ? 'font-bold text-brand' : 'text-gray-800 dark:text-gray-200'}`}>
                 Toutes années
               </Text>
-              {selectedYear === null && <IconSymbol name="checkmark" size={18} color="#10B981" />}
+              {selectedYear === null && <IconSymbol name="checkmark" size={18} color={BRAND.blue} />}
             </Pressable>
           </Pressable>
         </Pressable>
@@ -701,7 +666,7 @@ export default function DashboardScreen() {
 
       {isLoading ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#2345C2" />
+          <ActivityIndicator size="large" color={BRAND.blue} />
         </View>
       ) : tab === 'ca' ? (
         renderCaTab()
@@ -710,6 +675,6 @@ export default function DashboardScreen() {
       ) : (
         renderGuestsTab()
       )}
-    </SafeAreaView>
+    </View>
   );
 }

@@ -1,215 +1,176 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, Pressable, ActivityIndicator, SafeAreaView, KeyboardAvoidingView, Platform } from 'react-native';
-import { SafeAreaView as SafeAreaViewTop } from 'react-native-safe-area-context';
+import { View, Text, ScrollView, Pressable, ActivityIndicator, KeyboardAvoidingView, Platform, TextInput } from 'react-native';
 import { router } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useAppDispatch, useAppSelector } from '@/hooks/useRedux';
 import { refreshUserThunk } from '@/store/thunks/authThunks';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { TextInput } from '@/components/ui/text-input';
 import { Avatar } from '@/components/Avatar';
+import { GradientHeader } from '@/components/ui/GradientHeader';
+import { FormBlock, FieldLabel, inputClass } from '@/components/event/form/FormBlock';
 import { useSuccessAlert, useErrorAlert } from '@/hooks/useAlert';
 import { apiService } from '@/services/apiService';
+import { BRAND } from '@/lib/brand';
+
+function Field({
+  label,
+  value,
+  onChangeText,
+  placeholder,
+  autoCapitalize = 'sentences',
+}: {
+  label: string;
+  value: string;
+  onChangeText: (v: string) => void;
+  placeholder: string;
+  autoCapitalize?: 'words' | 'sentences';
+}) {
+  return (
+    <View className="mb-3">
+      <FieldLabel>{label}</FieldLabel>
+      <TextInput
+        value={value}
+        onChangeText={onChangeText}
+        placeholder={placeholder}
+        placeholderTextColor="#9CA3AF"
+        autoCapitalize={autoCapitalize}
+        className={inputClass}
+      />
+    </View>
+  );
+}
 
 const AccountSettingsScreen = () => {
-    const dispatch = useAppDispatch();
-    const { user } = useAppSelector((state) => state.auth);
-    const showSuccess = useSuccessAlert();
-    const showError = useErrorAlert();
+  const dispatch = useAppDispatch();
+  const { user } = useAppSelector((state) => state.auth);
+  const showSuccess = useSuccessAlert();
+  const showError = useErrorAlert();
 
-    const [firstname, setFirstname] = useState('');
-    const [lastname, setLastname] = useState('');
-    const [metier, setMetier] = useState('');
-    const [offre, setOffre] = useState('');
-    const [recherche, setRecherche] = useState('');
-    const [isSaving, setIsSaving] = useState(false);
+  const [firstname, setFirstname] = useState('');
+  const [lastname, setLastname] = useState('');
+  const [metier, setMetier] = useState('');
+  const [offre, setOffre] = useState('');
+  const [recherche, setRecherche] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
-    useEffect(() => {
-        if (user) {
-            setFirstname((user as any).firstname || '');
-            setLastname((user as any).lastname || '');
-            setMetier((user as any).metier || '');
-            setOffre((user as any).offre || '');
-            setRecherche((user as any).recherche || '');
-        }
-    }, [user]);
-
-    const handleSave = async () => {
-        setIsSaving(true);
-        try {
-            await apiService.users.updateMe({
-                firstname: firstname.trim(),
-                lastname: lastname.trim(),
-                metier: metier.trim(),
-                offre: offre.trim(),
-                recherche: recherche.trim(),
-            });
-            await dispatch(refreshUserThunk()).unwrap();
-            showSuccess('Profil mis à jour avec succès');
-        } catch (error: any) {
-            showError(error?.response?.data?.message || error?.message || 'Impossible de mettre à jour le profil');
-        } finally {
-            setIsSaving(false);
-        }
-    };
-
-    if (!user) {
-        return (
-            <SafeAreaView style={{ flex: 1 }} className="items-center justify-center bg-white">
-                <ActivityIndicator size="large" color="#2345C2" />
-            </SafeAreaView>
-        );
+  useEffect(() => {
+    if (user) {
+      setFirstname((user as any).firstname || '');
+      setLastname((user as any).lastname || '');
+      setMetier((user as any).metier || '');
+      setOffre((user as any).offre || '');
+      setRecherche((user as any).recherche || '');
     }
+  }, [user]);
 
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      await apiService.users.updateMe({
+        firstname: firstname.trim(),
+        lastname: lastname.trim(),
+        metier: metier.trim(),
+        offre: offre.trim(),
+        recherche: recherche.trim(),
+      });
+      await dispatch(refreshUserThunk()).unwrap();
+      showSuccess('Informations enregistrées');
+    } catch (error: any) {
+      showError(error?.response?.data?.message || error?.message || 'Impossible d’enregistrer vos informations');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  if (!user) {
     return (
-        <View style={{ flex: 1 }} className="bg-white dark:bg-gray-950">
-            <KeyboardAvoidingView
-                style={{ flex: 1 }}
-                behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-            >
-                <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
-                    {/* Header */}
-                    <View>
-                        <LinearGradient
-                            colors={['#2345C2', '#3A5FE0']}
-                            start={{ x: 0, y: 0 }}
-                            end={{ x: 1, y: 1 }}
-                            style={{ paddingBottom: 32 }}
-                        >
-                          <SafeAreaViewTop edges={['top']}>
-                            <View className="flex-row items-center px-5 pt-3 pb-4">
-                                <Pressable
-                                    onPress={() => router.back()}
-                                    className="w-9 h-9 items-center justify-center -ml-2 mr-2"
-                                >
-                                    <IconSymbol name="chevron.left" size={22} color="#fff" />
-                                </Pressable>
-                                <Text className="text-white text-lg font-bold">Mon profil</Text>
-                            </View>
-                            <View className="items-center">
-                                <Avatar
-                                    uri={(user as any).avatar}
-                                    name={`${firstname} ${lastname}`}
-                                    size={72}
-                                    style={{ borderWidth: 3, borderColor: 'rgba(255,255,255,0.4)' }}
-                                />
-                            </View>
-                          </SafeAreaViewTop>
-                        </LinearGradient>
-                    </View>
-
-                    {/* Formulaire */}
-                    <View className="px-5 pt-6 gap-5">
-                        <View className="flex-row gap-3">
-                            <View className="flex-1">
-                                <TextInput
-                                    label="Prénom"
-                                    value={firstname}
-                                    onChangeText={setFirstname}
-                                    placeholder="Prénom"
-                                    autoCapitalize="words"
-                                />
-                            </View>
-                            <View className="flex-1">
-                                <TextInput
-                                    label="Nom"
-                                    value={lastname}
-                                    onChangeText={setLastname}
-                                    placeholder="Nom"
-                                    autoCapitalize="words"
-                                />
-                            </View>
-                        </View>
-
-                        <View className="border-t border-gray-100 dark:border-gray-800 pt-5">
-                            <Text className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-                                Annuaire des groupes
-                            </Text>
-                            <Text className="text-sm text-gray-500 dark:text-gray-400 mb-4 leading-5">
-                                Ces informations sont visibles par les autres membres de vos groupes — c'est ce qui leur permet de savoir comment vous aider.
-                            </Text>
-
-                            <View className="gap-5">
-                                <TextInput
-                                    label="Métier / secteur d'activité"
-                                    value={metier}
-                                    onChangeText={setMetier}
-                                    placeholder="Ex : Avocat, Développeur, Comptable..."
-                                    autoCapitalize="sentences"
-                                    icon="briefcase.fill"
-                                />
-                                <TextInput
-                                    label="Ce que je propose"
-                                    value={offre}
-                                    onChangeText={setOffre}
-                                    placeholder="Ex : Conseil juridique pour startups"
-                                    autoCapitalize="sentences"
-                                    icon="megaphone.fill"
-                                />
-                                <TextInput
-                                    label="Ce que je recherche"
-                                    value={recherche}
-                                    onChangeText={setRecherche}
-                                    placeholder="Ex : Un client SaaS B2B"
-                                    autoCapitalize="sentences"
-                                    icon="magnifyingglass"
-                                />
-                            </View>
-
-                            {metier.trim().length > 0 && (
-                                <View className="flex-row items-start gap-2 bg-brand-50 dark:bg-brand-950 rounded-xl p-3 mt-4">
-                                    <IconSymbol name="info.circle.fill" size={16} color="#2345C2" />
-                                    <Text className="flex-1 text-xs text-brand-600 dark:text-brand-300 leading-4">
-                                        Un seul membre par métier est autorisé par groupe. Vous ne pourrez pas rejoindre un groupe où votre métier est déjà pris.
-                                    </Text>
-                                </View>
-                            )}
-                        </View>
-
-                        <Pressable
-                            onPress={handleSave}
-                            disabled={isSaving}
-                            className={`rounded-2xl overflow-hidden mt-2 ${isSaving ? 'opacity-60' : 'active:opacity-90'}`}
-                        >
-                            <LinearGradient
-                                colors={['#2345C2', '#3A5FE0']}
-                                start={{ x: 0, y: 0 }}
-                                end={{ x: 1, y: 0 }}
-                                style={{ paddingVertical: 16 }}
-                            >
-                                <Text className="text-white text-center font-bold text-base">
-                                    {isSaving ? 'Enregistrement...' : 'Enregistrer'}
-                                </Text>
-                            </LinearGradient>
-                        </Pressable>
-
-                        <View className="border-t border-gray-100 dark:border-gray-800 pt-5 mt-2">
-                            <Text className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">
-                                Zone dangereuse
-                            </Text>
-                            <Pressable
-                                onPress={() => router.push('/(tabs)/(compte)/delete-account' as any)}
-                                className="flex-row items-center gap-3 bg-red-50 dark:bg-red-950 rounded-2xl p-4 active:opacity-70"
-                            >
-                                <View className="bg-white dark:bg-gray-900 rounded-full p-2.5">
-                                    <IconSymbol name="trash.fill" size={18} color="#EF4444" />
-                                </View>
-                                <View className="flex-1">
-                                    <Text className="text-base font-bold text-red-600 dark:text-red-400">
-                                        Supprimer mon compte
-                                    </Text>
-                                    <Text className="text-xs text-red-500/80 dark:text-red-400/70 mt-0.5">
-                                        Action définitive et irréversible
-                                    </Text>
-                                </View>
-                                <IconSymbol name="chevron.right" size={18} color="#EF4444" />
-                            </Pressable>
-                        </View>
-                    </View>
-                </ScrollView>
-            </KeyboardAvoidingView>
-        </View>
+      <View style={{ flex: 1 }} className="items-center justify-center bg-gray-100">
+        <ActivityIndicator size="large" color={BRAND.blue} />
+      </View>
     );
+  }
+
+  const fullName = `${firstname} ${lastname}`.trim();
+
+  return (
+    <View style={{ flex: 1 }} className="bg-gray-100">
+      <GradientHeader title="Mes informations" subtitle="Visibles par les membres de vos groupes" />
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView
+          className="flex-1"
+          contentContainerStyle={{ paddingTop: 12, paddingBottom: 24 }}
+          keyboardShouldPersistTaps="handled"
+        >
+          <FormBlock title="Identité">
+            <View className="flex-row gap-3">
+              <View className="flex-1">
+                <Field label="Prénom" value={firstname} onChangeText={setFirstname} placeholder="Prénom" autoCapitalize="words" />
+              </View>
+              <View className="flex-1">
+                <Field label="Nom" value={lastname} onChangeText={setLastname} placeholder="Nom" autoCapitalize="words" />
+              </View>
+            </View>
+          </FormBlock>
+
+          <FormBlock title="Dans l'annuaire">
+            <Field label="Métier" value={metier} onChangeText={setMetier} placeholder="Avocat, comptable, développeur…" />
+            <Field label="Ce que je propose" value={offre} onChangeText={setOffre} placeholder="Conseil juridique pour startups" />
+            <Field label="Ce que je recherche" value={recherche} onChangeText={setRecherche} placeholder="Un client SaaS B2B" />
+            <View className="rounded-xl px-3 py-2.5 bg-gold-50">
+              <Text className="text-xs leading-4" style={{ color: '#7A5300' }}>
+                Un seul membre par métier dans chaque groupe : vous ne pourrez pas rejoindre un groupe où votre métier est déjà pris.
+              </Text>
+            </View>
+          </FormBlock>
+
+          {/* Aperçu en direct de la fiche dans l'annuaire */}
+          <FormBlock title="Aperçu">
+            <View className="flex-row items-start gap-3">
+              <Avatar uri={(user as any).avatar} name={fullName || '?'} size={44} />
+              <View className="flex-1">
+                <Text className="text-base font-semibold text-gray-900">{fullName || 'Votre nom'}</Text>
+                <Text className="text-sm mt-0.5" style={{ color: metier.trim() ? BRAND.blue : '#9CA3AF' }}>
+                  {metier.trim() || 'Métier non renseigné'}
+                </Text>
+                {!!offre.trim() && (
+                  <Text className="text-sm text-gray-600 mt-1.5">
+                    <Text className="font-semibold text-gray-900">Propose : </Text>
+                    {offre.trim()}
+                  </Text>
+                )}
+                {!!recherche.trim() && (
+                  <Text className="text-sm text-gray-600 mt-0.5">
+                    <Text className="font-semibold text-gray-900">Recherche : </Text>
+                    {recherche.trim()}
+                  </Text>
+                )}
+              </View>
+            </View>
+          </FormBlock>
+
+          {/* Action rare et définitive : volontairement discrète en fin de page */}
+          <Pressable
+            onPress={() => router.push('/(tabs)/(compte)/delete-account' as any)}
+            className="py-4 items-center active:opacity-60"
+          >
+            <Text className="text-sm font-semibold text-red-500">Supprimer mon compte</Text>
+          </Pressable>
+        </ScrollView>
+
+        {/* La barre d'onglets est en dessous : pas de marge de sécurité en plus. */}
+        <View className="bg-white border-t border-gray-200">
+          <View className="px-4 py-3">
+            <Pressable
+              onPress={handleSave}
+              disabled={isSaving}
+              className={`rounded-2xl py-4 ${isSaving ? 'opacity-60' : 'active:opacity-90'}`}
+              style={{ backgroundColor: BRAND.blue }}
+            >
+              <Text className="text-white text-center font-bold text-base">{isSaving ? 'Enregistrement…' : 'Enregistrer'}</Text>
+            </Pressable>
+          </View>
+        </View>
+      </KeyboardAvoidingView>
+    </View>
+  );
 };
 
 export default AccountSettingsScreen;

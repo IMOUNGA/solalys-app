@@ -10,10 +10,13 @@ export function GradientHeader({
   title,
   subtitle,
   right,
+  children,
 }: {
   title: string;
   subtitle?: string;
   right?: React.ReactNode;
+  /** Contenu sous le titre (ex. sélecteur d'onglets). */
+  children?: React.ReactNode;
 }) {
   return (
     <LinearGradient colors={[BRAND.blue, BRAND.blueLighter]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
@@ -35,6 +38,7 @@ export function GradientHeader({
               {subtitle}
             </Text>
           )}
+          {children}
         </View>
       </SafeAreaView>
     </LinearGradient>
