@@ -63,3 +63,17 @@ export function shortDateTime(iso: string): string {
   const day = d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
   return `${day}, ${d.getHours()}h${String(d.getMinutes()).padStart(2, '0')}`;
 }
+
+/**
+ * Garde au plus `max` dates par série (dans l'ordre reçu) : une réunion
+ * hebdomadaire n'envahit pas la liste. Les événements simples restent tous.
+ */
+export function limitPerSeries<T extends { seriesId?: number | null }>(events: T[], max = 2): T[] {
+  const seen = new Map<number, number>();
+  return events.filter((e) => {
+    if (!e.seriesId) return true;
+    const count = (seen.get(e.seriesId) ?? 0) + 1;
+    seen.set(e.seriesId, count);
+    return count <= max;
+  });
+}

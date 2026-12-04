@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, Text, FlatList, Pressable, RefreshControl, ActivityIndicator, SafeAreaView, TextInput, Alert, ScrollView } from 'react-native';
 import { router } from 'expo-router';
+import { limitPerSeries } from '@/lib/myEvents';
 import * as Location from 'expo-location';
 import Slider from '@react-native-community/slider';
 import { useAppDispatch, useAppSelector } from '@/hooks/useRedux';
@@ -297,9 +298,12 @@ export default function TrouverScreen() {
 
   const baseEvents = hasSearched ? searchResults : events;
   // Toujours par date (la recherche géolocalisée renvoie par distance) ; la distance reste affichée.
-  const visibleEvents = [...baseEvents]
-    .filter((e: any) => !thisWeek || new Date(e.hours).getTime() <= Date.now() + WEEK_MS)
-    .sort((a: any, b: any) => new Date(a.hours).getTime() - new Date(b.hours).getTime());
+  // Pour les réunions récurrentes, seules les deux prochaines dates de chaque série.
+  const visibleEvents = limitPerSeries(
+    [...baseEvents]
+      .filter((e: any) => !thisWeek || new Date(e.hours).getTime() <= Date.now() + WEEK_MS)
+      .sort((a: any, b: any) => new Date(a.hours).getTime() - new Date(b.hours).getTime()),
+  );
   const isTextSearch = debouncedQuery.trim().length >= 3;
 
   if (status === 'loading' && events.length === 0) {
