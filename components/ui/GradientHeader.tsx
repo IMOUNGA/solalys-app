@@ -11,8 +11,11 @@ export function GradientHeader({
   subtitle,
   right,
   children,
+  onBack,
 }: {
   title: string;
+  /** Retour personnalisé (sinon router.back()). */
+  onBack?: () => void;
   subtitle?: string;
   right?: React.ReactNode;
   /** Contenu sous le titre (ex. sélecteur d'onglets). */
@@ -24,7 +27,7 @@ export function GradientHeader({
         <View className="px-5 pt-3 pb-5">
           <View className="flex-row items-center justify-between mb-3">
             <Pressable
-              onPress={() => router.back()}
+              onPress={onBack ?? (() => router.back())}
               className="bg-white/20 rounded-full w-9 h-9 items-center justify-center"
               accessibilityLabel="Retour"
             >
@@ -50,4 +53,47 @@ export function eventSubtitle(name: string, iso: string): string {
   const d = new Date(iso);
   const day = d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
   return `${name} · ${day}, ${d.getHours()}h${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+/** Sélecteur d'onglets blanc sur le dégradé (à placer dans GradientHeader). */
+export function HeaderTabs<K extends string>({
+  tabs,
+  value,
+  onChange,
+}: {
+  tabs: { key: K; label: string }[];
+  value: K;
+  onChange: (key: K) => void;
+}) {
+  return (
+    <View className="flex-row rounded-xl p-1 mt-4" style={{ backgroundColor: 'rgba(255,255,255,0.15)' }}>
+      {tabs.map((t) => (
+        <Pressable
+          key={t.key}
+          onPress={() => onChange(t.key)}
+          className="flex-1 py-2 rounded-lg"
+          style={value === t.key ? { backgroundColor: '#fff' } : undefined}
+        >
+          <Text className="text-center text-sm font-semibold" style={{ color: value === t.key ? BRAND.blue : '#fff' }} numberOfLines={1}>
+            {t.label}
+          </Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+/** Bouton « + » doré de l'en-tête. */
+export function HeaderPlus({ onPress, label }: { onPress: () => void; label: string }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      className="w-9 h-9 rounded-full items-center justify-center active:opacity-80"
+      style={{ backgroundColor: BRAND.gold }}
+      accessibilityLabel={label}
+      hitSlop={6}
+    >
+      <IconSymbol name="plus" size={18} color="#5A3D00" />
+    </Pressable>
+  );
 }

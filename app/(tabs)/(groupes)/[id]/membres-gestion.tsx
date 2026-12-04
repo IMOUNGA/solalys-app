@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, ScrollView, Pressable, ActivityIndicator, SafeAreaView, RefreshControl } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { View, Text, ScrollView, Pressable, ActivityIndicator, RefreshControl } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
+import { BRAND } from '@/lib/brand';
+import { GradientHeader } from '@/components/ui/GradientHeader';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Avatar } from '@/components/Avatar';
 import { useAppSelector } from '@/hooks/useRedux';
@@ -102,24 +104,20 @@ export default function MembresGestionScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1 }} className="bg-gray-50 dark:bg-gray-950">
-      <View className="flex-row items-center gap-3 px-5 py-4 bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800">
-        <Pressable onPress={() => router.back()} className="w-9 h-9 items-center justify-center -ml-2">
-          <IconSymbol name="chevron.left" size={22} color="#000" />
-        </Pressable>
-        <Text className="text-lg font-bold text-gray-900 dark:text-white">Gestion des membres</Text>
-      </View>
+    <View style={{ flex: 1 }} className="bg-gray-100">
+      <GradientHeader title="Gestion des membres" />
+
 
       {loading || tierLoading ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#2345C2" />
+          <ActivityIndicator size="large" color={BRAND.blue} />
         </View>
       ) : !hasOrganisateur ? (
         <UpgradeRequired message="La gestion des membres et des invitations nécessite l'abonnement Organisateur." />
       ) : (
         <ScrollView
-          contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#2345C2" />}
+          contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={BRAND.blue} />}
         >
           <Text className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-3">
             Membres ({members.length})
@@ -131,7 +129,6 @@ export default function MembresGestionScreen() {
                 <View
                   key={member.id}
                   className="flex-row items-center gap-3 bg-white dark:bg-gray-900 rounded-2xl p-3"
-                  style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2 }}
                 >
                   <Avatar name={`${member.firstname} ${member.lastname}`} uri={member.avatar} size={40} />
                   <View className="flex-1">
@@ -174,7 +171,6 @@ export default function MembresGestionScreen() {
                 <View
                   key={invitation.id}
                   className="flex-row items-center gap-3 bg-white dark:bg-gray-900 rounded-2xl p-3"
-                  style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2 }}
                 >
                   <View className="bg-gray-100 dark:bg-gray-800 rounded-full p-2.5">
                     <IconSymbol name="envelope.fill" size={16} color="#6B7280" />
@@ -198,6 +194,6 @@ export default function MembresGestionScreen() {
           )}
         </ScrollView>
       )}
-    </SafeAreaView>
+    </View>
   );
 }

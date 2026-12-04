@@ -10,9 +10,9 @@ import {
   Share,
   ActivityIndicator,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
+import { BRAND } from '@/lib/brand';
+import { GradientHeader } from '@/components/ui/GradientHeader';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useAppSelector } from '@/hooks/useRedux';
 import { useSuccessAlert, useErrorAlert, useConfirmAlert, useAlert } from '@/hooks/useAlert';
@@ -143,38 +143,18 @@ export default function InviteMemberScreen() {
   };
 
   return (
-    <View style={{ flex: 1 }} className="bg-white dark:bg-gray-950">
+    <View style={{ flex: 1 }} className="bg-gray-100">
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 40 }}>
-          <LinearGradient colors={['#2345C2', '#3A5FE0']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ paddingBottom: 28 }}>
-            <SafeAreaView edges={['top']}>
-              <View className="flex-row items-center px-5 pt-3 pb-4">
-                <Pressable onPress={() => router.back()} className="w-9 h-9 items-center justify-center -ml-2 mr-2">
-                  <IconSymbol name="chevron.left" size={22} color="#fff" />
-                </Pressable>
-                <Text className="text-white text-lg font-bold">Inviter des membres</Text>
-              </View>
-              <View className="items-center px-6">
-                <View className="bg-white/15 rounded-full p-5 mb-3">
-                  <IconSymbol name="person.badge.plus" size={32} color="#fff" />
-                </View>
-                {currentGroup && (
-                  <Text className="text-white/90 text-center text-sm">
-                    {'Faites venir votre club dans\n'}
-                    <Text className="font-bold">{currentGroup.name}</Text>
-                  </Text>
-                )}
-              </View>
-            </SafeAreaView>
-          </LinearGradient>
+          <GradientHeader title="Inviter des membres" subtitle={currentGroup?.name} />
 
-          <View className="px-5 pt-6 gap-6">
+          <View className="px-4 pt-3 gap-3">
             {/* Lien d'invitation (créateur ou président) */}
-            {link === undefined && <ActivityIndicator color="#2345C2" />}
+            {link === undefined && <ActivityIndicator color={BRAND.blue} />}
             {link !== undefined && link !== false && (
-              <View className="bg-brand-50 dark:bg-brand-950 rounded-2xl p-4">
+              <View className="bg-white rounded-2xl p-4">
                 <View className="flex-row items-center gap-2 mb-1">
-                  <IconSymbol name="link" size={16} color="#2345C2" />
+                  <IconSymbol name="link" size={16} color={BRAND.blue} />
                   <Text className="text-base font-bold text-gray-900 dark:text-white">{"Lien d'invitation"}</Text>
                 </View>
                 <Text className="text-xs text-gray-600 dark:text-gray-300 leading-4 mb-3">
@@ -194,9 +174,9 @@ export default function InviteMemberScreen() {
                       disabled={linkBusy}
                       className="rounded-xl overflow-hidden active:opacity-90"
                     >
-                      <LinearGradient colors={['#2345C2', '#3A5FE0']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingVertical: 12 }}>
+                      <View style={{ backgroundColor: BRAND.blue, paddingVertical: 12 }}>
                         <Text className="text-white text-center font-bold">Partager le lien</Text>
-                      </LinearGradient>
+                      </View>
                     </Pressable>
                     <View className="flex-row justify-center gap-6 mt-3">
                       <Pressable onPress={confirmRegenerate} disabled={linkBusy} className="active:opacity-70">
@@ -213,18 +193,18 @@ export default function InviteMemberScreen() {
                     disabled={linkBusy}
                     className={`rounded-xl overflow-hidden ${linkBusy ? 'opacity-60' : 'active:opacity-90'}`}
                   >
-                    <LinearGradient colors={['#2345C2', '#3A5FE0']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingVertical: 12 }}>
+                    <View style={{ backgroundColor: BRAND.blue, paddingVertical: 12 }}>
                       <Text className="text-white text-center font-bold">
                         {linkBusy ? 'Création...' : 'Créer et partager un lien'}
                       </Text>
-                    </LinearGradient>
+                    </View>
                   </Pressable>
                 )}
               </View>
             )}
 
             {/* Par email : une ou plusieurs adresses */}
-            <View>
+            <View className="bg-white rounded-2xl p-4">
               <Text className="text-base font-bold text-gray-900 dark:text-white mb-1">Par email</Text>
               <Text className="text-xs text-gray-500 dark:text-gray-400 leading-4 mb-3">
                 {`Une adresse, ou toute une liste collée depuis un tableur ou un email (${MAX_EMAILS} maximum).`}
@@ -238,7 +218,7 @@ export default function InviteMemberScreen() {
                 autoCapitalize="none"
                 autoCorrect={false}
                 keyboardType="email-address"
-                className="bg-gray-50 dark:bg-gray-900 rounded-xl p-4 text-gray-900 dark:text-white"
+                className="bg-gray-50 border border-gray-200 rounded-xl p-4 text-gray-900"
                 style={{ minHeight: 110, textAlignVertical: 'top' }}
               />
               {emails.length > 1 && (
@@ -248,8 +228,8 @@ export default function InviteMemberScreen() {
               )}
             </View>
 
-            <View className="flex-row items-start gap-2 bg-gray-50 dark:bg-gray-900 rounded-xl p-3">
-              <IconSymbol name="info.circle.fill" size={16} color="#2345C2" />
+            <View className="flex-row items-start gap-2 bg-brand-50 rounded-xl px-3 py-2.5">
+              <IconSymbol name="info.circle.fill" size={16} color={BRAND.blue} />
               <Text className="flex-1 text-xs text-gray-600 dark:text-gray-300 leading-4">
                 {"Les personnes sans compte Solalys reçoivent un email pour en créer un avec cette adresse et rejoindre le groupe."}
               </Text>
@@ -260,7 +240,7 @@ export default function InviteMemberScreen() {
               disabled={isSending}
               className={`rounded-2xl overflow-hidden ${isSending ? 'opacity-60' : 'active:opacity-90'}`}
             >
-              <LinearGradient colors={['#2345C2', '#3A5FE0']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingVertical: 16 }}>
+              <View style={{ backgroundColor: BRAND.blue, paddingVertical: 16 }}>
                 <Text className="text-white text-center font-bold text-base">
                   {isSending
                     ? 'Envoi...'
@@ -268,7 +248,7 @@ export default function InviteMemberScreen() {
                       ? `Envoyer ${emails.length} invitations`
                       : "Envoyer l'invitation"}
                 </Text>
-              </LinearGradient>
+              </View>
             </Pressable>
           </View>
         </ScrollView>

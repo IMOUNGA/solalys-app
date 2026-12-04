@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, KeyboardAvoidingView, Platform, ScrollView, TextInput as RNTextInput, FlatList } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
+import { BRAND } from '@/lib/brand';
+import { GradientHeader } from '@/components/ui/GradientHeader';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Avatar } from '@/components/Avatar';
 import { useSuccessAlert, useErrorAlert } from '@/hooks/useAlert';
@@ -48,25 +48,9 @@ export default function CreateReferralScreen() {
   };
 
   return (
-    <View style={{ flex: 1 }} className="bg-white dark:bg-gray-950">
+    <View style={{ flex: 1 }} className="bg-gray-100">
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <View>
-          <LinearGradient
-            colors={['#2345C2', '#3A5FE0']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={{ paddingBottom: 20 }}
-          >
-            <SafeAreaView edges={['top']}>
-              <View className="flex-row items-center px-5 pt-3 pb-4">
-                <Pressable onPress={() => router.back()} className="w-9 h-9 items-center justify-center -ml-2 mr-2">
-                  <IconSymbol name="chevron.left" size={22} color="#fff" />
-                </Pressable>
-                <Text className="text-white text-lg font-bold">Faire une recommandation</Text>
-              </View>
-            </SafeAreaView>
-          </LinearGradient>
-        </View>
+        <GradientHeader title="Faire une recommandation" />
 
         <View className="px-5 pt-5 pb-2">
           <Text className="text-base font-medium text-gray-700 dark:text-gray-300 mb-1">
@@ -87,7 +71,7 @@ export default function CreateReferralScreen() {
             return (
               <Pressable
                 onPress={() => setSelectedId(item.id)}
-                className={`flex-row items-center gap-3 p-3 rounded-xl mb-2 ${isSelected ? 'bg-green-50 dark:bg-green-950 border-2 border-green-500' : 'bg-gray-50 dark:bg-gray-900 border-2 border-transparent'}`}
+                className={`flex-row items-center gap-3 p-3 rounded-xl mb-2 ${isSelected ? 'bg-brand-50 border-2 border-brand' : 'bg-gray-50 dark:bg-gray-900 border-2 border-transparent'}`}
               >
                 <Avatar name={`${item.firstname} ${item.lastname}`} uri={item.avatar} size={40} />
                 <View className="flex-1">
@@ -98,16 +82,17 @@ export default function CreateReferralScreen() {
                     <Text className="text-xs text-gray-500 dark:text-gray-400">{item.metier}</Text>
                   )}
                 </View>
-                {isSelected && <IconSymbol name="checkmark.circle.fill" size={22} color="#10B981" />}
+                {isSelected && <IconSymbol name="checkmark.circle.fill" size={22} color={BRAND.blue} />}
               </Pressable>
             );
           }}
         />
 
-        <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }} keyboardShouldPersistTaps="handled">
+          <View className="bg-white rounded-2xl p-4 gap-4">
           <View className="gap-2">
-            <Text className="text-base font-medium text-gray-700 dark:text-gray-300">Description</Text>
-            <View className="rounded-xl border-2 border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 px-4 py-3.5">
+            <Text className="text-xs font-semibold text-gray-500">Description</Text>
+            <View className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3.5">
               <RNTextInput
                 className="text-base text-gray-900 dark:text-white"
                 placeholder="Ex: Marie cherche un comptable, je pense à toi"
@@ -123,21 +108,18 @@ export default function CreateReferralScreen() {
             </View>
           </View>
 
+          </View>
+
           <Pressable
             onPress={handleCreate}
             disabled={isSending}
-            className={`rounded-2xl overflow-hidden mt-2 ${isSending ? 'opacity-60' : 'active:opacity-90'}`}
+            className={`rounded-2xl overflow-hidden ${isSending ? 'opacity-60' : 'active:opacity-90'}`}
           >
-            <LinearGradient
-              colors={['#2345C2', '#3A5FE0']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={{ paddingVertical: 16 }}
-            >
+            <View style={{ backgroundColor: BRAND.blue, paddingVertical: 16 }}>
               <Text className="text-white text-center font-bold text-base">
                 {isSending ? 'Envoi...' : 'Envoyer la recommandation'}
               </Text>
-            </LinearGradient>
+            </View>
           </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>

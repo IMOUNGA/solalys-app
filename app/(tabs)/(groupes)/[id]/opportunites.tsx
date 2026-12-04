@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, FlatList, Pressable, ActivityIndicator, SafeAreaView, RefreshControl } from 'react-native';
+import { View, Text, FlatList, Pressable, ActivityIndicator, RefreshControl } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { BRAND } from '@/lib/brand';
+import { GradientHeader, HeaderPlus, HeaderTabs } from '@/components/ui/GradientHeader';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Avatar } from '@/components/Avatar';
 import { useAppSelector } from '@/hooks/useRedux';
@@ -131,13 +133,6 @@ export default function OpportunitiesScreen() {
     return (
       <View
         className="bg-white dark:bg-gray-900 rounded-2xl p-4 mb-3"
-        style={{
-          shadowColor: '#000',
-          shadowOffset: { width: 0, height: 2 },
-          shadowOpacity: 0.05,
-          shadowRadius: 8,
-          elevation: 2,
-        }}
       >
         <View className="flex-row items-center gap-2 mb-2">
           <View className="flex-row items-center gap-1.5 bg-amber-50 dark:bg-amber-950 rounded-full px-2.5 py-1">
@@ -177,11 +172,11 @@ export default function OpportunitiesScreen() {
         <View className="flex-row items-center justify-between pt-3 border-t border-gray-100 dark:border-gray-800">
           {isAuthor ? (
             <Pressable onPress={() => handleExpand(item)} className="flex-row items-center gap-1.5 active:opacity-70">
-              <IconSymbol name="person.2.fill" size={14} color="#2345C2" />
+              <IconSymbol name="person.2.fill" size={14} color={BRAND.blue} />
               <Text className="text-xs font-semibold text-brand-600 dark:text-brand-300">
                 {item.interestCount} intéressé{item.interestCount > 1 ? 's' : ''}
               </Text>
-              <IconSymbol name={isExpanded ? 'chevron.up' as any : 'chevron.down' as any} size={12} color="#2345C2" />
+              <IconSymbol name={isExpanded ? 'chevron.up' as any : 'chevron.down' as any} size={12} color={BRAND.blue} />
             </Pressable>
           ) : (
             <Pressable
@@ -238,69 +233,49 @@ export default function OpportunitiesScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1 }} className="bg-gray-50 dark:bg-gray-950">
-      <View className="flex-row items-center gap-3 px-5 py-4 bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800">
-        <Pressable onPress={goBack} className="w-9 h-9 items-center justify-center -ml-2">
-          <IconSymbol name="chevron.left" size={22} color="#000" />
-        </Pressable>
-        <Text className="text-lg font-bold text-gray-900 dark:text-white flex-1">Board d'opportunités</Text>
-        <Pressable
-          onPress={() => router.push(`/(tabs)/(groupes)/${groupId}/opportunite-creer` as any)}
-          className="w-9 h-9 items-center justify-center bg-brand rounded-full active:opacity-80"
-        >
-          <IconSymbol name="plus" size={18} color="#fff" />
-        </Pressable>
-      </View>
+    <View style={{ flex: 1 }} className="bg-gray-100">
+      <GradientHeader
+        title="Opportunités"
+        onBack={goBack}
+        right={<HeaderPlus onPress={() => router.push(`/(tabs)/(groupes)/${groupId}/opportunite-creer` as any)} label="Publier une opportunité" />}
+      >
+        <HeaderTabs
+          tabs={[
+            { key: 'open', label: `Ouvertes (${openCount})` },
+            { key: 'closed', label: `Clôturées (${closedCount})` },
+          ]}
+          value={activeTab}
+          onChange={setActiveTab}
+        />
+      </GradientHeader>
 
-      <View className="flex-row items-center gap-4 px-5 pt-3 bg-white dark:bg-gray-900">
-        <Pressable onPress={() => setScope('group')} className="active:opacity-70">
-          <Text className={`text-xs font-semibold ${scope === 'group' ? 'text-brand-600 dark:text-brand-300' : 'text-gray-400 dark:text-gray-500'}`}>
-            Ce groupe
-          </Text>
-        </Pressable>
-        <Pressable onPress={() => setScope('all')} className="active:opacity-70">
-          <Text className={`text-xs font-semibold ${scope === 'all' ? 'text-brand-600 dark:text-brand-300' : 'text-gray-400 dark:text-gray-500'}`}>
-            Tous mes groupes
-          </Text>
-        </Pressable>
-      </View>
 
-      <View className="flex-row gap-3 px-5 py-3 bg-white dark:bg-gray-900">
-        <Pressable
-          onPress={() => setActiveTab('open')}
-          className={`flex-1 py-2.5 rounded-xl ${activeTab === 'open' ? 'bg-brand' : 'bg-gray-100 dark:bg-gray-800'}`}
-        >
-          <Text className={`text-center font-semibold text-sm ${activeTab === 'open' ? 'text-white' : 'text-gray-600 dark:text-gray-300'}`}>
-            Ouvertes ({openCount})
-          </Text>
-        </Pressable>
-        <Pressable
-          onPress={() => setActiveTab('closed')}
-          className={`flex-1 py-2.5 rounded-xl ${activeTab === 'closed' ? 'bg-brand' : 'bg-gray-100 dark:bg-gray-800'}`}
-        >
-          <Text className={`text-center font-semibold text-sm ${activeTab === 'closed' ? 'text-white' : 'text-gray-600 dark:text-gray-300'}`}>
-            Clôturées ({closedCount})
-          </Text>
-        </Pressable>
+      <View className="flex-row items-center gap-4 px-5 pt-3">
+        {(['group', 'all'] as const).map((k) => (
+          <Pressable key={k} onPress={() => setScope(k)} className="active:opacity-70">
+            <Text className="text-sm font-semibold" style={{ color: scope === k ? BRAND.blue : '#9CA3AF' }}>
+              {k === 'group' ? 'Ce groupe' : 'Tous mes groupes'}
+            </Text>
+          </Pressable>
+        ))}
       </View>
-
       {loading ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#2345C2" />
+          <ActivityIndicator size="large" color={BRAND.blue} />
         </View>
       ) : (
         <FlatList
           data={filtered}
           keyExtractor={(item) => String(item.id)}
           renderItem={renderItem}
-          contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#2345C2" />}
+          contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={BRAND.blue} />}
           ListEmptyComponent={
-            <View className="items-center justify-center py-20 px-8">
-              <View className="bg-white dark:bg-gray-900 rounded-full p-6 mb-4">
-                <IconSymbol name="lightbulb.fill" size={40} color="#9CA3AF" />
+            <View className="bg-white rounded-2xl p-6 items-center">
+              <View className="bg-brand-50 rounded-full p-4 mb-3">
+                <IconSymbol name="lightbulb.fill" size={28} color={BRAND.blue} />
               </View>
-              <Text className="text-gray-900 dark:text-white font-semibold text-lg mb-1 text-center">
+              <Text className="text-lg font-bold text-gray-900 text-center mb-1">
                 {activeTab === 'open' ? 'Aucune opportunité ouverte' : 'Aucune opportunité clôturée'}
               </Text>
               <Text className="text-gray-500 dark:text-gray-400 text-center">
@@ -312,6 +287,6 @@ export default function OpportunitiesScreen() {
           }
         />
       )}
-    </SafeAreaView>
+    </View>
   );
 }

@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Pressable, ScrollView, ActivityIndicator, SafeAreaView, KeyboardAvoidingView, Platform, Linking } from 'react-native';
+import { View, Text, Pressable, ScrollView, ActivityIndicator, KeyboardAvoidingView, Platform, Linking } from 'react-native';
 import { router } from 'expo-router';
+import { BRAND } from '@/lib/brand';
+import { GradientHeader } from '@/components/ui/GradientHeader';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { TextInput } from '@/components/ui/text-input';
 import { useAppDispatch } from '@/hooks/useRedux';
@@ -56,13 +58,9 @@ export default function DeleteAccountScreen() {
     impact && (impact.groupsToDelete.length > 0 || impact.creatorTransfers.length > 0 || impact.presidencyTransfers.length > 0);
 
   return (
-    <SafeAreaView style={{ flex: 1 }} className="bg-white dark:bg-gray-950">
-      <View className="flex-row items-center gap-3 px-5 py-4 border-b border-gray-100 dark:border-gray-800">
-        <Pressable onPress={() => router.back()} className="w-9 h-9 items-center justify-center -ml-2">
-          <IconSymbol name="chevron.left" size={22} color="#000" />
-        </Pressable>
-        <Text className="text-lg font-bold text-gray-900 dark:text-white">Supprimer mon compte</Text>
-      </View>
+    <View style={{ flex: 1 }} className="bg-gray-100">
+      <GradientHeader title="Supprimer mon compte" />
+
 
       {loading ? (
         <View className="flex-1 items-center justify-center">
@@ -70,8 +68,8 @@ export default function DeleteAccountScreen() {
         </View>
       ) : (
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <ScrollView contentContainerStyle={{ padding: 20, gap: 20 }} keyboardShouldPersistTaps="handled">
-            <View className="items-center py-4">
+          <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled">
+            <View className="bg-white rounded-2xl items-center p-5">
               <View className="bg-red-50 dark:bg-red-950 rounded-full p-5 mb-4">
                 <IconSymbol name="exclamationmark.triangle.fill" size={32} color="#EF4444" />
               </View>
@@ -112,8 +110,8 @@ export default function DeleteAccountScreen() {
               </View>
             ))}
 
-            <View className="flex-row items-start gap-2 bg-brand-50 dark:bg-brand-950 rounded-xl p-3">
-              <IconSymbol name="info.circle.fill" size={16} color="#2345C2" />
+            <View className="flex-row items-start gap-2 bg-white rounded-xl p-3">
+              <IconSymbol name="info.circle.fill" size={16} color={BRAND.blue} />
               <Text className="flex-1 text-sm text-brand-600 dark:text-blue-200 leading-5">
                 Abonnement pris dans l'app ? Apple ne permet pas de le résilier à notre place : pensez à l'annuler dans Réglages › votre nom › Abonnements.{' '}
                 <Text className="font-bold underline" onPress={() => Linking.openURL('https://apps.apple.com/account/subscriptions')}>
@@ -123,15 +121,15 @@ export default function DeleteAccountScreen() {
             </View>
 
             {!hasImpact && (
-              <View className="flex-row items-start gap-2 bg-gray-50 dark:bg-gray-900 rounded-xl p-3">
-                <IconSymbol name="checkmark.circle.fill" size={16} color="#10B981" />
+              <View className="flex-row items-start gap-2 bg-white rounded-xl p-3">
+                <IconSymbol name="checkmark.circle.fill" size={16} color={BRAND.blue} />
                 <Text className="flex-1 text-sm text-gray-600 dark:text-gray-400 leading-5">
                   Aucun groupe ne sera affecté par la suppression de votre compte.
                 </Text>
               </View>
             )}
 
-            <View className="border-t border-gray-100 dark:border-gray-800 pt-5">
+            <View className="bg-white rounded-2xl p-4">
               <TextInput
                 label="Confirmez avec votre mot de passe"
                 value={password}
@@ -154,6 +152,6 @@ export default function DeleteAccountScreen() {
           </ScrollView>
         </KeyboardAvoidingView>
       )}
-    </SafeAreaView>
+    </View>
   );
 }

@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, KeyboardAvoidingView, Platform, ScrollView, TextInput as RNTextInput, FlatList } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { router, useLocalSearchParams } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
+import { useLocalSearchParams } from 'expo-router';
+import { BRAND } from '@/lib/brand';
+import { GradientHeader } from '@/components/ui/GradientHeader';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Avatar } from '@/components/Avatar';
 import { useSuccessAlert, useErrorAlert } from '@/hooks/useAlert';
@@ -46,7 +46,7 @@ export default function CreateRevenueScreen() {
         description: description.trim(),
         fromUserId: selectedId ?? undefined,
       });
-      showSuccess('CA ajouté à votre dashboard !');
+      showSuccess('CA ajouté à votre activité');
       goBack();
     } catch (error: any) {
       showError(error?.response?.data?.message || "Impossible d'ajouter ce CA");
@@ -56,30 +56,15 @@ export default function CreateRevenueScreen() {
   };
 
   return (
-    <View style={{ flex: 1 }} className="bg-white dark:bg-gray-950">
+    <View style={{ flex: 1 }} className="bg-gray-100">
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <View>
-          <LinearGradient
-            colors={['#2345C2', '#3A5FE0']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={{ paddingBottom: 20 }}
-          >
-            <SafeAreaView edges={['top']}>
-              <View className="flex-row items-center px-5 pt-3 pb-4">
-                <Pressable onPress={goBack} className="w-9 h-9 items-center justify-center -ml-2 mr-2">
-                  <IconSymbol name="chevron.left" size={22} color="#fff" />
-                </Pressable>
-                <Text className="text-white text-lg font-bold">Ajouter du CA</Text>
-              </View>
-            </SafeAreaView>
-          </LinearGradient>
-        </View>
+        <GradientHeader title="Ajouter du CA" onBack={goBack} />
 
-        <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }} keyboardShouldPersistTaps="handled">
+          <View className="bg-white rounded-2xl p-4 gap-4">
           <View className="gap-2">
-            <Text className="text-base font-medium text-gray-700 dark:text-gray-300">Montant (€)</Text>
-            <View className="rounded-xl border-2 border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 px-4 py-3.5">
+            <Text className="text-xs font-semibold text-gray-500">Montant (€)</Text>
+            <View className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3.5">
               <RNTextInput
                 className="text-base text-gray-900 dark:text-white"
                 placeholder="1500"
@@ -92,8 +77,8 @@ export default function CreateRevenueScreen() {
           </View>
 
           <View className="gap-2">
-            <Text className="text-base font-medium text-gray-700 dark:text-gray-300">Description</Text>
-            <View className="rounded-xl border-2 border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 px-4 py-3.5">
+            <Text className="text-xs font-semibold text-gray-500">Description</Text>
+            <View className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3.5">
               <RNTextInput
                 className="text-base text-gray-900 dark:text-white"
                 placeholder="Ex: Mission de conseil pour un client du groupe"
@@ -110,7 +95,7 @@ export default function CreateRevenueScreen() {
           </View>
 
           <View className="gap-2">
-            <Text className="text-base font-medium text-gray-700 dark:text-gray-300">
+            <Text className="text-xs font-semibold text-gray-500">
               Créditer un membre (facultatif)
             </Text>
             <Text className="text-xs text-gray-500 dark:text-gray-400 -mt-1">
@@ -141,7 +126,7 @@ export default function CreateRevenueScreen() {
                     className="items-center"
                     style={{ width: 72 }}
                   >
-                    <View style={isSelected ? { borderWidth: 2, borderColor: '#10B981', borderRadius: 999 } : undefined}>
+                    <View style={isSelected ? { borderWidth: 2, borderColor: BRAND.blue, borderRadius: 999 } : undefined}>
                       <Avatar name={`${item.firstname} ${item.lastname}`} uri={item.avatar} size={52} />
                     </View>
                     <Text numberOfLines={1} className="text-xs text-gray-600 dark:text-gray-400 mt-1 text-center">
@@ -153,21 +138,18 @@ export default function CreateRevenueScreen() {
             />
           </View>
 
+          </View>
+
           <Pressable
             onPress={handleCreate}
             disabled={isSending}
-            className={`rounded-2xl overflow-hidden mt-2 ${isSending ? 'opacity-60' : 'active:opacity-90'}`}
+            className={`rounded-2xl overflow-hidden ${isSending ? 'opacity-60' : 'active:opacity-90'}`}
           >
-            <LinearGradient
-              colors={['#2345C2', '#3A5FE0']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={{ paddingVertical: 16 }}
-            >
+            <View style={{ backgroundColor: BRAND.blue, paddingVertical: 16 }}>
               <Text className="text-white text-center font-bold text-base">
-                {isSending ? 'Ajout...' : 'Ajouter au dashboard'}
+                {isSending ? 'Ajout...' : 'Ajouter le CA'}
               </Text>
-            </LinearGradient>
+            </View>
           </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>

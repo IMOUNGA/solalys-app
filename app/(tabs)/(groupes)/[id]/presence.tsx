@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Pressable, ScrollView, ActivityIndicator } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { router, useLocalSearchParams } from 'expo-router';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { View, Text, ScrollView, ActivityIndicator } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
+import { BRAND } from '@/lib/brand';
+import { GradientHeader } from '@/components/ui/GradientHeader';
 import { Avatar } from '@/components/Avatar';
 import { apiService } from '@/services/apiService';
 import type { AttendanceHistory } from '@/types/group';
@@ -21,13 +21,9 @@ export default function GroupAttendanceScreen() {
   }, [id]);
 
   return (
-    <SafeAreaView style={{ flex: 1 }} className="bg-white dark:bg-gray-950">
-      <View className="flex-row items-center px-5 pt-2 pb-3">
-        <Pressable onPress={() => router.back()} className="w-9 h-9 items-center justify-center -ml-2">
-          <IconSymbol name="chevron.left" size={22} color="#6B7280" />
-        </Pressable>
-        <Text className="text-lg font-bold text-gray-900 dark:text-white ml-1">Présence aux réunions</Text>
-      </View>
+    <View style={{ flex: 1 }} className="bg-gray-100">
+      <GradientHeader title="Présence aux réunions" subtitle="Les 6 derniers mois" />
+
 
       {error ? (
         <View className="flex-1 items-center justify-center px-8">
@@ -35,10 +31,10 @@ export default function GroupAttendanceScreen() {
         </View>
       ) : !data ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#2345C2" />
+          <ActivityIndicator size="large" color={BRAND.blue} />
         </View>
       ) : (
-        <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}>
+        <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 40 }}>
           <Text className="text-sm text-gray-500 dark:text-gray-400 mb-4">
             {data.meetings === 0
               ? "Aucune réunion avec présence prise ces 6 derniers mois. Affichez le QR code de présence lors de la prochaine réunion."
@@ -65,6 +61,6 @@ export default function GroupAttendanceScreen() {
           ))}
         </ScrollView>
       )}
-    </SafeAreaView>
+    </View>
   );
 }

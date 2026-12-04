@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { View, Text, Pressable, ActivityIndicator, SafeAreaView, ScrollView, RefreshControl } from 'react-native';
-import { router } from 'expo-router';
+import { View, Text, Pressable, ActivityIndicator, ScrollView, RefreshControl } from 'react-native';
+import { BRAND } from '@/lib/brand';
+import { GradientHeader } from '@/components/ui/GradientHeader';
 import { LinearGradient } from 'expo-linear-gradient';
 import { PurchasesPackage } from 'react-native-purchases';
 import { IconSymbol } from '@/components/ui/icon-symbol';
@@ -36,7 +37,7 @@ const TIER_CONFIG: Record<'pro' | 'organisateur', {
     features: [
       "Création d'événements & réunions",
       "Board d'opportunités complet",
-      'Dashboard CA & recommandations complet',
+      'Suivi complet du CA et des recommandations',
       'Groupes illimités',
     ],
   },
@@ -190,30 +191,25 @@ export default function AbonnementScreen() {
   const managedOnWeb = source === 'stripe' && paidTier !== 'gratuit';
 
   return (
-    <SafeAreaView style={{ flex: 1 }} className="bg-gray-50 dark:bg-gray-950">
-      <View className="flex-row items-center gap-3 px-5 py-4 bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800">
-        <Pressable onPress={() => router.back()} className="w-9 h-9 items-center justify-center -ml-2">
-          <IconSymbol name="chevron.left" size={22} color="#000" />
-        </Pressable>
-        <Text className="text-lg font-bold text-gray-900 dark:text-white flex-1">Mon abonnement</Text>
-      </View>
+    <View style={{ flex: 1 }} className="bg-gray-100">
+      <GradientHeader title="Mon abonnement" />
+
 
       {loading ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#2345C2" />
+          <ActivityIndicator size="large" color={BRAND.blue} />
         </View>
       ) : (
         <ScrollView
-          contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#2345C2" />}
+          contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={BRAND.blue} />}
         >
           {/* Palier actuel */}
           <View
-            className="rounded-2xl p-4 mb-6 flex-row items-center gap-3 bg-white dark:bg-gray-900"
-            style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2 }}
+            className="rounded-2xl p-4 mb-4 flex-row items-center gap-3 bg-white"
           >
             <View className="bg-brand-50 dark:bg-brand-950 rounded-full p-2.5">
-              <IconSymbol name={currentTier === 'gratuit' ? 'sparkles' : 'star.fill'} size={18} color="#2345C2" />
+              <IconSymbol name={currentTier === 'gratuit' ? 'sparkles' : 'star.fill'} size={18} color={BRAND.blue} />
             </View>
             <View className="flex-1">
               <Text className="text-xs text-gray-500 dark:text-gray-400">Palier actuel</Text>
@@ -230,7 +226,7 @@ export default function AbonnementScreen() {
           </View>
 
           {managedOnWeb ? (
-            <View className="bg-brand-50 dark:bg-brand-950 rounded-3xl p-6 mb-6">
+            <View className="bg-white rounded-2xl p-5 mb-4">
               <Text className="text-base font-bold text-gray-900 dark:text-white mb-2">Abonnement géré sur solalys.com</Text>
               <Text className="text-sm text-gray-600 dark:text-gray-300 leading-5 mb-4">
                 Vous vous êtes abonné(e) sur le site Solalys. Pour changer de formule, consulter vos factures ou résilier, rendez-vous dans votre espace en ligne.
@@ -243,7 +239,7 @@ export default function AbonnementScreen() {
               </Pressable>
             </View>
           ) : !hasAnyPackage ? (
-            <View className="rounded-3xl overflow-hidden">
+            <View className="rounded-2xl overflow-hidden mb-2">
               <LinearGradient
                 colors={['#F2B632', '#E39B12']}
                 start={{ x: 0, y: 0 }}
@@ -268,22 +264,21 @@ export default function AbonnementScreen() {
           ) : (
             <>
               {/* Bascule mensuel / annuel */}
-              <View className="flex-row bg-gray-100 dark:bg-gray-900 rounded-2xl p-1 mb-5">
+              <View className="flex-row bg-white rounded-2xl p-1 mb-4">
                 {(['monthly', 'annual'] as Period[]).map((p) => {
                   const active = period === p;
                   return (
                     <Pressable
                       key={p}
                       onPress={() => setPeriod(p)}
-                      className={`flex-1 rounded-xl py-2.5 items-center flex-row justify-center gap-1.5 ${active ? 'bg-white dark:bg-gray-800' : ''}`}
-                      style={active ? { shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.08, shadowRadius: 3, elevation: 1 } : undefined}
+                      className={`flex-1 rounded-xl py-2.5 items-center flex-row justify-center gap-1.5 ${active ? 'bg-brand' : ''}`}
                     >
-                      <Text className={`text-sm font-semibold ${active ? 'text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}>
+                      <Text className={`text-sm font-semibold ${active ? 'text-white' : 'text-gray-500'}`}>
                         {p === 'monthly' ? 'Mensuel' : 'Annuel'}
                       </Text>
                       {p === 'annual' && topSavingsPct && (
-                        <View className="bg-emerald-100 dark:bg-emerald-950 rounded-full px-1.5 py-0.5">
-                          <Text className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
+                        <View className="rounded-full px-1.5 py-0.5" style={{ backgroundColor: BRAND.gold }}>
+                          <Text className="text-[10px] font-bold" style={{ color: '#5A3D00' }}>
                             -{topSavingsPct}%
                           </Text>
                         </View>
@@ -303,13 +298,8 @@ export default function AbonnementScreen() {
                 return (
                   <View
                     key={tier}
-                    className="bg-white dark:bg-gray-900 rounded-3xl p-5 mb-4"
+                    className="bg-white rounded-2xl p-5 mb-3"
                     style={{
-                      shadowColor: '#000',
-                      shadowOffset: { width: 0, height: 2 },
-                      shadowOpacity: 0.06,
-                      shadowRadius: 10,
-                      elevation: 2,
                       borderWidth: isCurrent ? 1.5 : 0,
                       borderColor: config.accent,
                     }}
@@ -343,7 +333,7 @@ export default function AbonnementScreen() {
                       </View>
                     )}
                     {period === 'annual' && tierSavings && (
-                      <Text className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mb-3">
+                      <Text className="text-xs font-semibold text-gold-600 mb-3">
                         Économisez {tierSavings}% par rapport au mensuel
                       </Text>
                     )}
@@ -362,11 +352,11 @@ export default function AbonnementScreen() {
                       disabled={!pkg || isCurrent || isPurchasing || !!purchasingId}
                       className={`rounded-2xl overflow-hidden ${isCurrent ? 'opacity-50' : isPurchasing ? 'opacity-70' : 'active:opacity-90'}`}
                     >
-                      <LinearGradient colors={['#2345C2', '#3A5FE0']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingVertical: 14 }}>
+                      <View style={{ backgroundColor: BRAND.blue, paddingVertical: 14 }}>
                         <Text className="text-white text-center font-bold">
                           {isCurrent ? 'Palier actuel' : isPurchasing ? '...' : pkg ? `S'abonner — ${pkg.product.priceString}` : 'Indisponible'}
                         </Text>
-                      </LinearGradient>
+                      </View>
                     </Pressable>
                   </View>
                 );
@@ -397,6 +387,6 @@ export default function AbonnementScreen() {
           )}
         </ScrollView>
       )}
-    </SafeAreaView>
+    </View>
   );
 }

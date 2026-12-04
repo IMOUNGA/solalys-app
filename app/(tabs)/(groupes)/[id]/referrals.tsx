@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, FlatList, Pressable, ActivityIndicator, SafeAreaView, RefreshControl, TextInput as RNTextInput } from 'react-native';
+import { View, Text, FlatList, Pressable, ActivityIndicator, RefreshControl, TextInput as RNTextInput } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { BRAND } from '@/lib/brand';
+import { GradientHeader, HeaderPlus, HeaderTabs } from '@/components/ui/GradientHeader';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Avatar } from '@/components/Avatar';
 import { useAlert, useErrorAlert } from '@/hooks/useAlert';
@@ -21,7 +23,7 @@ const STATUS_LABEL: Record<string, string> = {
 const STATUS_COLOR: Record<string, { bg: string; text: string }> = {
   pending: { bg: 'bg-amber-50 dark:bg-amber-950', text: 'text-amber-700 dark:text-amber-300' },
   accepted: { bg: 'bg-brand-50 dark:bg-brand-950', text: 'text-brand-600 dark:text-brand-300' },
-  converted: { bg: 'bg-green-50 dark:bg-green-950', text: 'text-green-700 dark:text-green-300' },
+  converted: { bg: 'bg-brand-50', text: 'text-brand' },
   declined: { bg: 'bg-gray-100 dark:bg-gray-800', text: 'text-gray-500 dark:text-gray-400' },
 };
 
@@ -123,7 +125,6 @@ export default function ReferralsScreen() {
     return (
       <View
         className="bg-white dark:bg-gray-900 rounded-2xl p-4 mb-3"
-        style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2 }}
       >
         <View className="flex-row items-center justify-between mb-2">
           <View className={`rounded-full px-2.5 py-1 ${colors.bg}`}>
@@ -148,7 +149,7 @@ export default function ReferralsScreen() {
         </View>
 
         {item.amount != null && (
-          <Text className="text-lg font-bold text-green-600 dark:text-green-400 mb-2">
+          <Text className="text-lg font-bold text-brand mb-2">
             {item.amount.toLocaleString('fr-FR')} €
           </Text>
         )}
@@ -167,9 +168,9 @@ export default function ReferralsScreen() {
             <Pressable
               onPress={() => setConvertingId(item.id)}
               disabled={isBusy}
-              className="flex-1 py-2.5 rounded-xl bg-green-50 dark:bg-green-950 items-center active:opacity-70"
+              className="flex-1 py-2.5 rounded-xl bg-brand-50 items-center active:opacity-70"
             >
-              <Text className="text-xs font-semibold text-green-600 dark:text-green-400">Marquer convertie</Text>
+              <Text className="text-xs font-semibold text-brand">Marquer convertie</Text>
             </Pressable>
             <Pressable
               onPress={() => updateStatus(item.id, 'declined')}
@@ -204,7 +205,7 @@ export default function ReferralsScreen() {
               <Pressable
                 onPress={() => handleConfirmConversion(item.id)}
                 disabled={isBusy}
-                className="flex-1 py-2.5 rounded-xl bg-green-500 items-center active:opacity-90"
+                className="flex-1 py-2.5 rounded-xl bg-brand items-center active:opacity-90"
               >
                 <Text className="text-xs font-semibold text-white">{isBusy ? '...' : 'Confirmer'}</Text>
               </Pressable>
@@ -220,7 +221,6 @@ export default function ReferralsScreen() {
     return (
       <View
         className="bg-white dark:bg-gray-900 rounded-2xl p-4 mb-3"
-        style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2 }}
       >
         <View className="flex-row items-center justify-between mb-2">
           <View className={`rounded-full px-2.5 py-1 ${colors.bg}`}>
@@ -240,7 +240,7 @@ export default function ReferralsScreen() {
           </Text>
         </View>
         {item.amount != null && (
-          <Text className="text-base font-bold text-green-600 dark:text-green-400 mt-2">
+          <Text className="text-base font-bold text-brand mt-2">
             {item.amount.toLocaleString('fr-FR')} € générés
           </Text>
         )}
@@ -251,66 +251,48 @@ export default function ReferralsScreen() {
   const data = activeTab === 'received' ? received : given;
 
   return (
-    <SafeAreaView style={{ flex: 1 }} className="bg-gray-50 dark:bg-gray-950">
-      <View className="flex-row items-center gap-3 px-5 py-4 bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800">
-        <Pressable onPress={() => router.back()} className="w-9 h-9 items-center justify-center -ml-2">
-          <IconSymbol name="chevron.left" size={22} color="#000" />
-        </Pressable>
-        <Text className="text-lg font-bold text-gray-900 dark:text-white flex-1">Recommandations & CA</Text>
+    <View style={{ flex: 1 }} className="bg-gray-100">
+      <GradientHeader
+        title="Recos et CA"
+        right={hasPro ? <HeaderPlus onPress={handleCreate} label="Ajouter" /> : undefined}
+      >
         {hasPro && (
-          <Pressable
-            onPress={handleCreate}
-            className="w-9 h-9 items-center justify-center bg-green-500 rounded-full active:opacity-80"
-          >
-            <IconSymbol name="plus" size={18} color="#fff" />
-          </Pressable>
+          <HeaderTabs
+            tabs={[
+              { key: 'received', label: `Reçues (${received.length})` },
+              { key: 'given', label: `Données (${given.length})` },
+            ]}
+            value={activeTab}
+            onChange={setActiveTab}
+          />
         )}
-      </View>
+      </GradientHeader>
 
       {tierLoading ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#10B981" />
+          <ActivityIndicator size="large" color={BRAND.blue} />
         </View>
       ) : !hasPro ? (
         <UpgradeRequired message="Le suivi des recommandations et du CA nécessite un abonnement Pro ou supérieur." />
       ) : (
         <>
-      <View className="flex-row gap-3 px-5 py-3 bg-white dark:bg-gray-900">
-        <Pressable
-          onPress={() => setActiveTab('received')}
-          className={`flex-1 py-2.5 rounded-xl ${activeTab === 'received' ? 'bg-green-500' : 'bg-gray-100 dark:bg-gray-800'}`}
-        >
-          <Text className={`text-center font-semibold text-sm ${activeTab === 'received' ? 'text-white' : 'text-gray-600 dark:text-gray-300'}`}>
-            Reçues ({received.length})
-          </Text>
-        </Pressable>
-        <Pressable
-          onPress={() => setActiveTab('given')}
-          className={`flex-1 py-2.5 rounded-xl ${activeTab === 'given' ? 'bg-green-500' : 'bg-gray-100 dark:bg-gray-800'}`}
-        >
-          <Text className={`text-center font-semibold text-sm ${activeTab === 'given' ? 'text-white' : 'text-gray-600 dark:text-gray-300'}`}>
-            Données ({given.length})
-          </Text>
-        </Pressable>
-      </View>
-
       {loading ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#10B981" />
+          <ActivityIndicator size="large" color={BRAND.blue} />
         </View>
       ) : (
         <FlatList
           data={data}
           keyExtractor={(item) => String(item.id)}
           renderItem={activeTab === 'received' ? renderReceived : renderGiven}
-          contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#10B981" />}
+          contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={BRAND.blue} />}
           ListEmptyComponent={
-            <View className="items-center justify-center py-20 px-8">
-              <View className="bg-white dark:bg-gray-900 rounded-full p-6 mb-4">
-                <IconSymbol name="chart.line.uptrend.xyaxis" size={40} color="#9CA3AF" />
+            <View className="bg-white rounded-2xl p-6 items-center">
+              <View className="bg-brand-50 rounded-full p-4 mb-3">
+                <IconSymbol name="chart.line.uptrend.xyaxis" size={28} color={BRAND.blue} />
               </View>
-              <Text className="text-gray-900 dark:text-white font-semibold text-lg mb-1 text-center">
+              <Text className="text-lg font-bold text-gray-900 text-center mb-1">
                 {activeTab === 'received' ? 'Aucune recommandation reçue' : 'Aucune recommandation donnée'}
               </Text>
               <Text className="text-gray-500 dark:text-gray-400 text-center">
@@ -324,6 +306,6 @@ export default function ReferralsScreen() {
       )}
       </>
       )}
-    </SafeAreaView>
+    </View>
   );
 }

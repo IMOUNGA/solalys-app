@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, KeyboardAvoidingView, Platform, ScrollView, TextInput as RNTextInput, ActivityIndicator } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { router, useLocalSearchParams } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
+import { useLocalSearchParams } from 'expo-router';
+import { BRAND } from '@/lib/brand';
+import { GradientHeader } from '@/components/ui/GradientHeader';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { TextInput } from '@/components/ui/text-input';
 import { useAppSelector } from '@/hooks/useRedux';
@@ -48,36 +48,9 @@ export default function CreateOpportunityScreen() {
   };
 
   return (
-    <View style={{ flex: 1 }} className="bg-white dark:bg-gray-950">
+    <View style={{ flex: 1 }} className="bg-gray-100">
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <View>
-          <LinearGradient
-            colors={['#F2B632', '#E39B12']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={{ paddingBottom: 28 }}
-          >
-            <SafeAreaView edges={['top']}>
-              <View className="flex-row items-center px-5 pt-3 pb-4">
-                <Pressable onPress={goBack} className="w-9 h-9 items-center justify-center -ml-2 mr-2">
-                  <IconSymbol name="chevron.left" size={22} color="#fff" />
-                </Pressable>
-                <Text className="text-white text-lg font-bold">Publier une opportunité</Text>
-              </View>
-              <View className="items-center px-6">
-                <View className="bg-white/15 rounded-full p-5 mb-3">
-                  <IconSymbol name="lightbulb.fill" size={32} color="#fff" />
-                </View>
-                {currentGroup && (
-                  <Text className="text-white/90 text-center text-sm">
-                    Visible par tous les membres de{'\n'}
-                    <Text className="font-bold">{currentGroup.name}</Text>
-                  </Text>
-                )}
-              </View>
-            </SafeAreaView>
-          </LinearGradient>
-        </View>
+        <GradientHeader title="Publier une opportunité" subtitle={currentGroup?.name} onBack={goBack} />
 
         {tierLoading ? (
           <View className="flex-1 items-center justify-center">
@@ -86,9 +59,10 @@ export default function CreateOpportunityScreen() {
         ) : !hasPro ? (
           <UpgradeRequired message="La publication d'opportunités nécessite un abonnement Pro ou supérieur." />
         ) : (
-        <ScrollView contentContainerStyle={{ padding: 20, gap: 20 }} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={{ padding: 16, gap: 20 }} keyboardShouldPersistTaps="handled">
+          <View className="bg-white rounded-2xl p-4 gap-4">
           <View className="gap-2">
-            <Text className="text-base font-medium text-gray-700 dark:text-gray-300">Type d'opportunité</Text>
+            <Text className="text-xs font-semibold text-gray-500">Type d'opportunité</Text>
             <View className="flex-row flex-wrap gap-2">
               {OPPORTUNITY_TYPES.map((t) => (
                 <Pressable
@@ -115,8 +89,8 @@ export default function CreateOpportunityScreen() {
           />
 
           <View className="gap-2">
-            <Text className="text-base font-medium text-gray-700 dark:text-gray-300">Description</Text>
-            <View className="rounded-xl border-2 border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 px-4 py-3.5">
+            <Text className="text-xs font-semibold text-gray-500">Description</Text>
+            <View className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3.5">
               <RNTextInput
                 className="text-base text-gray-900 dark:text-white"
                 placeholder="Décrivez précisément votre besoin..."
@@ -132,21 +106,18 @@ export default function CreateOpportunityScreen() {
             </View>
           </View>
 
+          </View>
+
           <Pressable
             onPress={handleCreate}
             disabled={isSending}
-            className={`rounded-2xl overflow-hidden mt-2 ${isSending ? 'opacity-60' : 'active:opacity-90'}`}
+            className={`rounded-2xl overflow-hidden ${isSending ? 'opacity-60' : 'active:opacity-90'}`}
           >
-            <LinearGradient
-              colors={['#F2B632', '#E39B12']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={{ paddingVertical: 16 }}
-            >
+            <View style={{ backgroundColor: BRAND.blue, paddingVertical: 16 }}>
               <Text className="text-white text-center font-bold text-base">
                 {isSending ? 'Publication...' : 'Publier'}
               </Text>
-            </LinearGradient>
+            </View>
           </Pressable>
         </ScrollView>
         )}

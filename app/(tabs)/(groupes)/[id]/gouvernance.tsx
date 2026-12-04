@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, ScrollView, Pressable, ActivityIndicator, SafeAreaView, RefreshControl, Modal, Switch } from 'react-native';
+import { View, Text, ScrollView, Pressable, ActivityIndicator, RefreshControl, Modal, Switch } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { BRAND } from '@/lib/brand';
+import { GradientHeader } from '@/components/ui/GradientHeader';
 import { LinearGradient } from 'expo-linear-gradient';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
@@ -166,32 +168,32 @@ export default function GouvernanceScreen() {
   const maxMonthTotal = summary?.byMonth.length ? Math.max(1, ...summary.byMonth.map((m) => m.total)) : 1;
 
   return (
-    <SafeAreaView style={{ flex: 1 }} className="bg-gray-50 dark:bg-gray-950">
-      <View className="flex-row items-center gap-2 px-5 py-4 bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800">
-        <Pressable onPress={() => router.back()} className="w-9 h-9 items-center justify-center -ml-2">
-          <IconSymbol name="chevron.left" size={22} color="#000" />
-        </Pressable>
-        <Text className="text-lg font-bold text-gray-900 dark:text-white flex-1">Gouvernance</Text>
+    <View style={{ flex: 1 }} className="bg-gray-100">
+      <GradientHeader
+        title="Gouvernance"
+        right={
+          <View className="flex-row items-center gap-2">
+            <Pressable
+              onPress={() => setYearPickerVisible(true)}
+              className="flex-row items-center gap-1 rounded-full px-3 py-2 active:opacity-70"
+              style={{ backgroundColor: 'rgba(255,255,255,0.2)' }}
+            >
+              <Text className="text-xs font-semibold text-white">{selectedYear ?? 'Toutes années'}</Text>
+              <IconSymbol name="chevron.down" size={12} color="#fff" />
+            </Pressable>
+            <Pressable
+              onPress={handleExportCsv}
+              disabled={isExporting || !summary}
+              className={`flex-row items-center gap-1.5 rounded-full px-3 py-2 ${isExporting ? 'opacity-50' : 'active:opacity-70'}`}
+              style={{ backgroundColor: 'rgba(255,255,255,0.2)' }}
+            >
+              <IconSymbol name="square.and.arrow.up" size={14} color="#fff" />
+              <Text className="text-xs font-semibold text-white">CSV</Text>
+            </Pressable>
+          </View>
+        }
+      />
 
-        <Pressable
-          onPress={() => setYearPickerVisible(true)}
-          className="flex-row items-center gap-1 bg-gray-100 dark:bg-gray-800 rounded-full px-3 py-2 active:opacity-70"
-        >
-          <Text className="text-xs font-semibold text-gray-700 dark:text-gray-300">
-            {selectedYear ?? 'Toutes années'}
-          </Text>
-          <IconSymbol name="chevron.down" size={12} color="#6B7280" />
-        </Pressable>
-
-        <Pressable
-          onPress={handleExportCsv}
-          disabled={isExporting || !summary}
-          className={`flex-row items-center gap-1.5 bg-gray-100 dark:bg-gray-800 rounded-full px-3 py-2 ${isExporting ? 'opacity-50' : 'active:opacity-70'}`}
-        >
-          <IconSymbol name="square.and.arrow.up" size={16} color="#2345C2" />
-          <Text className="text-xs font-semibold text-brand-600 dark:text-brand-300">CSV</Text>
-        </Pressable>
-      </View>
 
       <Modal
         visible={yearPickerVisible}
@@ -220,7 +222,7 @@ export default function GouvernanceScreen() {
                 <Text className={`text-base ${selectedYear === year ? 'font-bold text-brand-600 dark:text-brand-300' : 'text-gray-800 dark:text-gray-200'}`}>
                   {year}
                 </Text>
-                {selectedYear === year && <IconSymbol name="checkmark" size={18} color="#2345C2" />}
+                {selectedYear === year && <IconSymbol name="checkmark" size={18} color={BRAND.blue} />}
               </Pressable>
             ))}
             <Pressable
@@ -230,7 +232,7 @@ export default function GouvernanceScreen() {
               <Text className={`text-base ${selectedYear === null ? 'font-bold text-brand-600 dark:text-brand-300' : 'text-gray-800 dark:text-gray-200'}`}>
                 Toutes années
               </Text>
-              {selectedYear === null && <IconSymbol name="checkmark" size={18} color="#2345C2" />}
+              {selectedYear === null && <IconSymbol name="checkmark" size={18} color={BRAND.blue} />}
             </Pressable>
           </Pressable>
         </Pressable>
@@ -238,18 +240,18 @@ export default function GouvernanceScreen() {
 
       {loading ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#2345C2" />
+          <ActivityIndicator size="large" color={BRAND.blue} />
         </View>
       ) : (
         <ScrollView
-          contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#2345C2" />}
+          contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={BRAND.blue} />}
         >
           <LinearGradient
             colors={['#2345C2', '#3A5FE0']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
-            style={{ borderRadius: 24, padding: 24, marginBottom: 24 }}
+            style={{ borderRadius: 16, padding: 20, marginBottom: 12 }}
           >
             <Text className="text-white/80 text-sm font-medium mb-1">
               CA généré par le groupe {selectedYear ? `en ${selectedYear}` : '(toutes années)'}
@@ -261,10 +263,8 @@ export default function GouvernanceScreen() {
           </LinearGradient>
 
           {selectedYear && summary && summary.byMonth.length > 0 && (
-            <View className="mb-6">
-              <Text className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-3">
-                Par mois
-              </Text>
+            <View className="bg-white rounded-2xl p-4 mb-3">
+              <Text className="text-xs font-bold text-brand tracking-wider mb-3">PAR MOIS</Text>
               <View className="gap-2.5">
                 {summary.byMonth.map((m) => (
                   <View key={m.month}>
@@ -313,10 +313,10 @@ export default function GouvernanceScreen() {
           {canManageActions && (
             <Pressable
               onPress={() => router.push(`/(tabs)/(groupes)/${groupId}/membres-gestion` as any)}
-              className="active:opacity-70 mb-3 flex-row items-center gap-3 bg-gray-50 dark:bg-gray-900 rounded-2xl p-4"
+              className="active:opacity-70 mb-3 flex-row items-center gap-3 bg-white rounded-2xl p-4"
             >
-              <View className="bg-white dark:bg-gray-800 rounded-full p-2.5">
-                <IconSymbol name="person.fill.badge.minus" size={20} color="#2345C2" />
+              <View className="bg-brand-50 rounded-full p-2.5">
+                <IconSymbol name="person.fill.badge.minus" size={20} color={BRAND.blue} />
               </View>
               <View className="flex-1">
                 <Text className="text-base font-bold text-gray-900 dark:text-white">
@@ -335,7 +335,7 @@ export default function GouvernanceScreen() {
               onPress={() => router.push('/(tabs)/(compte)/abonnement' as any)}
               className="active:opacity-70 mb-3 flex-row items-center gap-3 bg-amber-50 dark:bg-amber-950/30 rounded-2xl p-4"
             >
-              <View className="bg-white dark:bg-gray-800 rounded-full p-2.5">
+              <View className="bg-brand-50 rounded-full p-2.5">
                 <IconSymbol name="lock.fill" size={18} color="#D97706" />
               </View>
               <View className="flex-1">
@@ -353,10 +353,10 @@ export default function GouvernanceScreen() {
           {canManage && (
             <Pressable
               onPress={() => router.push(`/(tabs)/(groupes)/${groupId}/series-recurrentes` as any)}
-              className="active:opacity-70 mb-6 flex-row items-center gap-3 bg-gray-50 dark:bg-gray-900 rounded-2xl p-4"
+              className="active:opacity-70 mb-6 flex-row items-center gap-3 bg-white rounded-2xl p-4"
             >
-              <View className="bg-white dark:bg-gray-800 rounded-full p-2.5">
-                <IconSymbol name="arrow.triangle.2.circlepath" size={20} color="#2345C2" />
+              <View className="bg-brand-50 rounded-full p-2.5">
+                <IconSymbol name="arrow.triangle.2.circlepath" size={20} color={BRAND.blue} />
               </View>
               <View className="flex-1">
                 <Text className="text-base font-bold text-gray-900 dark:text-white">
@@ -399,7 +399,6 @@ export default function GouvernanceScreen() {
                     <View
                       key={role.id}
                       className="bg-white dark:bg-gray-900 rounded-2xl p-3"
-                      style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2 }}
                     >
                       <View className="flex-row items-center gap-3">
                         <Avatar name={`${role.user.firstname} ${role.user.lastname}`} uri={role.user.avatar} size={40} />
@@ -435,7 +434,7 @@ export default function GouvernanceScreen() {
                           onPress={() => router.push(`/(tabs)/(groupes)/${groupId}/ceder-presidence` as any)}
                           className="flex-row items-center justify-center gap-1.5 mt-3 pt-3 border-t border-gray-100 dark:border-gray-800 active:opacity-70"
                         >
-                          <IconSymbol name="arrow.triangle.2.circlepath" size={14} color="#2345C2" />
+                          <IconSymbol name="arrow.triangle.2.circlepath" size={14} color={BRAND.blue} />
                           <Text className="text-sm font-semibold text-brand-600 dark:text-brand-300">
                             Céder la présidence
                           </Text>
@@ -449,6 +448,6 @@ export default function GouvernanceScreen() {
           </View>
         </ScrollView>
       )}
-    </SafeAreaView>
+    </View>
   );
 }

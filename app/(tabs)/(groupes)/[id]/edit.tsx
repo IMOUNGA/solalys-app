@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, Pressable, TextInput, SafeAreaView, KeyboardAvoidingView, ActivityIndicator, Platform, Alert, Image, Switch } from 'react-native';
+import { View, Text, ScrollView, Pressable, TextInput, KeyboardAvoidingView, ActivityIndicator, Platform, Alert, Image, Switch } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
+import { GradientHeader } from '@/components/ui/GradientHeader';
+import { FormBlock, FieldLabel, inputClass } from '@/components/event/form/FormBlock';
+import { BRAND } from '@/lib/brand';
 import * as ImagePicker from 'expo-image-picker';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useAppDispatch } from '@/hooks/useRedux';
@@ -192,126 +194,109 @@ export default function EditGroupScreen() {
 
   if (loading) {
     return (
-      <SafeAreaView className="flex-1 bg-white">
-        <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#10B981" />
-          <Text className="text-gray-500 mt-4">Chargement...</Text>
-        </View>
-      </SafeAreaView>
+      <View className="flex-1 bg-gray-100 items-center justify-center">
+        <ActivityIndicator size="large" color={BRAND.blue} />
+      </View>
     );
   }
 
+  const field = (
+    label: string,
+    value: string,
+    onChange: (v: string) => void,
+    placeholder: string,
+    extra?: Partial<React.ComponentProps<typeof TextInput>>,
+    right?: React.ReactNode,
+  ) => (
+    <View className="mb-3">
+      <FieldLabel right={right}>{label}</FieldLabel>
+      <TextInput
+        className={inputClass}
+        value={value}
+        onChangeText={onChange}
+        placeholder={placeholder}
+        placeholderTextColor="#9CA3AF"
+        {...extra}
+      />
+    </View>
+  );
+
+  const removeBadge = (onPress: () => void) => (
+    <Pressable className="absolute -top-2 -right-2 bg-red-500 rounded-full p-1" onPress={onPress} hitSlop={6}>
+      <IconSymbol name="xmark" size={12} color="#fff" />
+    </Pressable>
+  );
+
   return (
-    <SafeAreaView className="flex-1 bg-white">
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        className="flex-1"
-      >
-        <ScrollView className="flex-1">
-          {/* Header */}
-          <LinearGradient
-            colors={['#2345C2', '#3A5FE0']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            className="px-6 pt-4 pb-6"
-          >
-            <View className="flex-row items-center justify-between">
-              <Pressable onPress={() => router.back()}>
-                <IconSymbol name="chevron.left" size={24} color="#fff" />
-              </Pressable>
-              <Text className="text-white text-xl font-bold">Modifier le groupe</Text>
-              <View style={{ width: 24 }} />
-            </View>
-          </LinearGradient>
-
-          <View className="px-6 py-6">
-            {/* Images */}
-            <View className="mb-5">
-              <Text className="text-gray-700 font-semibold mb-2">
-                Images ({totalImages}/{MAX_IMAGES})
-              </Text>
-              <View className="flex-row flex-wrap gap-2">
-                {existingImages.map((uri, index) => (
-                  <View key={`existing-${index}`} className="relative">
-                    <Image source={{ uri }} className="w-20 h-20 rounded-xl" resizeMode="cover" />
-                    <Pressable
-                      className="absolute -top-2 -right-2 bg-red-500 rounded-full p-1"
-                      onPress={() => removeExistingImage(index)}
-                    >
-                      <IconSymbol name="xmark" size={12} color="#fff" />
-                    </Pressable>
+    <View className="flex-1 bg-gray-100">
+      <GradientHeader title="Modifier le groupe" subtitle={name || undefined} />
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} className="flex-1">
+        <ScrollView className="flex-1" contentContainerStyle={{ paddingTop: 12, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
+          <FormBlock title={`Photos (${totalImages}/${MAX_IMAGES})`}>
+            <View className="flex-row flex-wrap gap-2">
+              {existingImages.map((uri, index) => (
+                <View key={`existing-${index}`} className="relative">
+                  <Image source={{ uri }} className="w-20 h-20 rounded-xl" resizeMode="cover" />
+                  {removeBadge(() => removeExistingImage(index))}
+                </View>
+              ))}
+              {newImages.map((image, index) => (
+                <View key={`new-${index}`} className="relative">
+                  <Image source={{ uri: image.uri }} className="w-20 h-20 rounded-xl" resizeMode="cover" />
+                  {removeBadge(() => removeNewImage(index))}
+                  <View className="absolute bottom-1 right-1 rounded-full px-2 py-0.5" style={{ backgroundColor: BRAND.gold }}>
+                    <Text className="text-[10px] font-bold" style={{ color: '#5A3D00' }}>Nouvelle</Text>
                   </View>
-                ))}
-                {newImages.map((image, index) => (
-                  <View key={`new-${index}`} className="relative">
-                    <Image source={{ uri: image.uri }} className="w-20 h-20 rounded-xl" resizeMode="cover" />
-                    <Pressable
-                      className="absolute -top-2 -right-2 bg-red-500 rounded-full p-1"
-                      onPress={() => removeNewImage(index)}
-                    >
-                      <IconSymbol name="xmark" size={12} color="#fff" />
-                    </Pressable>
-                    <View className="absolute bottom-1 right-1 bg-brand rounded-full px-2 py-0.5">
-                      <Text className="text-white text-xs font-bold">NEW</Text>
-                    </View>
-                  </View>
-                ))}
-                {totalImages < MAX_IMAGES && (
-                  <Pressable
-                    className="w-20 h-20 rounded-xl bg-gray-100 items-center justify-center active:bg-gray-200"
-                    onPress={pickImages}
-                  >
-                    <IconSymbol name="plus" size={24} color="#6B7280" />
-                  </Pressable>
-                )}
-              </View>
+                </View>
+              ))}
+              {totalImages < MAX_IMAGES && (
+                <Pressable
+                  className="w-20 h-20 rounded-xl bg-brand-50 items-center justify-center active:opacity-70"
+                  style={{ borderWidth: 1.5, borderStyle: 'dashed', borderColor: BRAND.blueMuted }}
+                  onPress={pickImages}
+                >
+                  <IconSymbol name="camera.fill" size={22} color={BRAND.blue} />
+                </Pressable>
+              )}
             </View>
+          </FormBlock>
 
-            {/* Name */}
-            <View className="mb-5">
-              <Text className="text-gray-700 font-semibold mb-2">Nom du groupe *</Text>
-              <TextInput
-                className="bg-gray-50 p-4 rounded-xl text-gray-900"
-                value={name}
-                onChangeText={setName}
-                placeholder="Ex: Les passionnés de randonnée"
-                placeholderTextColor="#9CA3AF"
-              />
+          <FormBlock title="L'essentiel">
+            {field('Nom du groupe *', name, setName, 'Réseau Affaires Paris')}
+            {field(
+              'Slogan',
+              slogan,
+              (text) => text.length <= MAX_SLOGAN_LENGTH && setSlogan(text),
+              'Ensemble, on va plus loin',
+              undefined,
+              <Text className="text-xs text-gray-400">{`${slogan.length}/${MAX_SLOGAN_LENGTH}`}</Text>,
+            )}
+          </FormBlock>
+
+          <FormBlock title="Où">
+            <View className="flex-row gap-3">
+              <View className="flex-1">{field('Ville *', city, setCity, 'Paris')}</View>
+              <View className="flex-1">{field('Pays *', country, setCountry, 'France')}</View>
             </View>
+            {field('Adresse', address, setAddress, '123 rue de la Paix')}
+            {field('Site web ou réseau social', link, setLink, 'https://…', { autoCapitalize: 'none', keyboardType: 'url' })}
+          </FormBlock>
 
-            {/* Slogan */}
-            <View className="mb-5">
-              <View className="flex-row justify-between items-center mb-2">
-                <Text className="text-gray-700 font-semibold">Slogan</Text>
-                <Text className="text-gray-400 text-sm">
-                  {slogan.length}/{MAX_SLOGAN_LENGTH}
-                </Text>
-              </View>
-              <TextInput
-                className="bg-gray-50 p-4 rounded-xl text-gray-900"
-                value={slogan}
-                onChangeText={(text) => text.length <= MAX_SLOGAN_LENGTH && setSlogan(text)}
-                placeholder="Ex: Ensemble vers les sommets"
-                placeholderTextColor="#9CA3AF"
-              />
-            </View>
-
-            {/* Chiffres publics */}
-            <View className="mb-5 flex-row items-center gap-3 bg-gray-50 p-4 rounded-xl">
+          <FormBlock title="Réglages">
+            <View className="flex-row items-center gap-3">
               <View className="flex-1">
-                <Text className="text-gray-700 font-semibold">Afficher les chiffres aux visiteurs</Text>
-                <Text className="text-gray-500 text-xs mt-1">
+                <Text className="text-base text-gray-900">Afficher les chiffres aux visiteurs</Text>
+                <Text className="text-xs text-gray-500 mt-0.5">
                   {"CA généré (arrondi au millier) et recommandations, sur la page du groupe. Les membres voient toujours les chiffres exacts."}
                 </Text>
               </View>
-              <Switch value={publicStats} onValueChange={setPublicStats} />
+              <Switch value={publicStats} onValueChange={setPublicStats} trackColor={{ true: BRAND.blue, false: '#E5E7EB' }} />
             </View>
 
-            {/* Alerte d'absences */}
-            <View className="mb-5 flex-row items-center gap-3 bg-gray-50 p-4 rounded-xl">
+            <View className="flex-row items-center gap-3 border-t border-gray-100 mt-3 pt-3">
               <View className="flex-1">
-                <Text className="text-gray-700 font-semibold">{"Alerte d'absences"}</Text>
-                <Text className="text-gray-500 text-xs mt-1">
+                <Text className="text-base text-gray-900">{"Alerte d'absences"}</Text>
+                <Text className="text-xs text-gray-500 mt-0.5">
                   {absenceThreshold === 0
                     ? 'Désactivée.'
                     : `Les responsables sont prévenus quand un membre manque ${absenceThreshold} réunion${absenceThreshold > 1 ? 's' : ''} de suite.`}
@@ -320,109 +305,48 @@ export default function EditGroupScreen() {
               <View className="flex-row items-center gap-2">
                 <Pressable
                   onPress={() => setAbsenceThreshold((v) => Math.max(0, v - 1))}
-                  className="w-9 h-9 rounded-full bg-white items-center justify-center active:opacity-70"
+                  className="w-9 h-9 rounded-full bg-gray-100 items-center justify-center active:opacity-70"
+                  accessibilityLabel="Moins"
                 >
-                  <Text className="text-lg font-bold text-gray-700">−</Text>
+                  <Text className="text-lg font-bold" style={{ color: BRAND.blue }}>−</Text>
                 </Pressable>
                 <Text className="w-6 text-center text-base font-bold text-gray-900">{absenceThreshold}</Text>
                 <Pressable
                   onPress={() => setAbsenceThreshold((v) => Math.min(20, v + 1))}
-                  className="w-9 h-9 rounded-full bg-white items-center justify-center active:opacity-70"
+                  className="w-9 h-9 rounded-full bg-gray-100 items-center justify-center active:opacity-70"
+                  accessibilityLabel="Plus"
                 >
-                  <Text className="text-lg font-bold text-gray-700">+</Text>
+                  <Text className="text-lg font-bold" style={{ color: BRAND.blue }}>+</Text>
                 </Pressable>
               </View>
             </View>
+          </FormBlock>
 
-            {/* City */}
-            <View className="mb-5">
-              <Text className="text-gray-700 font-semibold mb-2">Ville *</Text>
-              <TextInput
-                className="bg-gray-50 p-4 rounded-xl text-gray-900"
-                value={city}
-                onChangeText={setCity}
-                placeholder="Ex: Paris"
-                placeholderTextColor="#9CA3AF"
-              />
-            </View>
-
-            {/* Country */}
-            <View className="mb-5">
-              <Text className="text-gray-700 font-semibold mb-2">Pays *</Text>
-              <TextInput
-                className="bg-gray-50 p-4 rounded-xl text-gray-900"
-                value={country}
-                onChangeText={setCountry}
-                placeholder="Ex: France"
-                placeholderTextColor="#9CA3AF"
-              />
-            </View>
-
-            {/* Address */}
-            <View className="mb-5">
-              <Text className="text-gray-700 font-semibold mb-2">Adresse complète</Text>
-              <TextInput
-                className="bg-gray-50 p-4 rounded-xl text-gray-900"
-                value={address}
-                onChangeText={setAddress}
-                placeholder="Ex: 123 rue de la Paix"
-                placeholderTextColor="#9CA3AF"
-              />
-            </View>
-
-            {/* Link */}
-            <View className="mb-8">
-              <Text className="text-gray-700 font-semibold mb-2">Lien (site web, réseaux sociaux)</Text>
-              <TextInput
-                className="bg-gray-50 p-4 rounded-xl text-gray-900"
-                value={link}
-                onChangeText={setLink}
-                placeholder="https://..."
-                placeholderTextColor="#9CA3AF"
-                autoCapitalize="none"
-                keyboardType="url"
-              />
-            </View>
-
-            {/* Buttons */}
-            <View className="gap-3">
-              <Pressable
-                className={`py-4 px-6 rounded-xl ${isSubmitting ? 'opacity-50' : ''}`}
-                onPress={handleUpdate}
-                disabled={isSubmitting}
-              >
-                <LinearGradient
-                  colors={['#2345C2', '#3A5FE0']}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 0 }}
-                  style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 12 }}
-                />
-                {isSubmitting ? (
-                  <ActivityIndicator color="#fff" />
-                ) : (
-                  <Text className="text-white text-center font-bold text-lg">
-                    Mettre à jour
-                  </Text>
-                )}
-              </Pressable>
-
-              <Pressable
-                className={`py-4 px-6 rounded-xl bg-red-50 ${isDeleting ? 'opacity-50' : ''}`}
-                onPress={handleDelete}
-                disabled={isDeleting}
-              >
-                {isDeleting ? (
-                  <ActivityIndicator color="#EF4444" />
-                ) : (
-                  <Text className="text-red-600 text-center font-bold text-lg">
-                    Supprimer le groupe
-                  </Text>
-                )}
-              </Pressable>
-            </View>
-          </View>
+          {/* Action rare et définitive : discrète en fin de page */}
+          <Pressable onPress={handleDelete} disabled={isDeleting} className="py-4 items-center active:opacity-60">
+            {isDeleting ? (
+              <ActivityIndicator color="#EF4444" />
+            ) : (
+              <Text className="text-sm font-semibold text-red-500">Supprimer le groupe</Text>
+            )}
+          </Pressable>
         </ScrollView>
+
+        <View className="bg-white border-t border-gray-200 px-4 py-3">
+          <Pressable
+            className={`rounded-2xl py-4 ${isSubmitting ? 'opacity-60' : 'active:opacity-90'}`}
+            style={{ backgroundColor: BRAND.blue }}
+            onPress={handleUpdate}
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <Text className="text-white text-center font-bold text-base">Enregistrer</Text>
+            )}
+          </Pressable>
+        </View>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }

@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, FlatList, Pressable, ActivityIndicator, SafeAreaView, TextInput } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { View, Text, FlatList, Pressable, ActivityIndicator, TextInput } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
+import { BRAND } from '@/lib/brand';
+import { GradientHeader } from '@/components/ui/GradientHeader';
 import { useAppDispatch, useAppSelector } from '@/hooks/useRedux';
 import { fetchGroupMembersThunk } from '@/store/thunks/groupsThunks';
 import { IconSymbol } from '@/components/ui/icon-symbol';
@@ -41,13 +43,6 @@ export default function GroupDirectoryScreen() {
   const renderMember = ({ item }: { item: GroupMember }) => (
     <View
       className="bg-white dark:bg-gray-900 rounded-2xl p-4 mb-3"
-      style={{
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.05,
-        shadowRadius: 8,
-        elevation: 2,
-      }}
     >
       <View className="flex-row items-center gap-3 mb-1">
         <Avatar uri={item.avatar} name={`${item.firstname} ${item.lastname}`} size={48} />
@@ -66,7 +61,7 @@ export default function GroupDirectoryScreen() {
           </View>
           {item.metier ? (
             <View className="flex-row items-center gap-1 mt-1">
-              <IconSymbol name="briefcase.fill" size={12} color="#2345C2" />
+              <IconSymbol name="briefcase.fill" size={12} color={BRAND.blue} />
               <Text className="text-sm text-brand-600 dark:text-brand-300 font-medium">
                 {item.metier}
               </Text>
@@ -83,7 +78,7 @@ export default function GroupDirectoryScreen() {
         <View className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-800 gap-2">
           {item.offre && (
             <View className="flex-row items-start gap-2">
-              <IconSymbol name="megaphone.fill" size={14} color="#10B981" />
+              <IconSymbol name="megaphone.fill" size={14} color={BRAND.blue} />
               <Text className="flex-1 text-sm text-gray-700 dark:text-gray-300">
                 <Text className="font-semibold">Propose : </Text>
                 {item.offre}
@@ -92,7 +87,7 @@ export default function GroupDirectoryScreen() {
           )}
           {item.recherche && (
             <View className="flex-row items-start gap-2">
-              <IconSymbol name="magnifyingglass" size={14} color="#2345C2" />
+              <IconSymbol name="magnifyingglass" size={14} color={BRAND.blue} />
               <Text className="flex-1 text-sm text-gray-700 dark:text-gray-300">
                 <Text className="font-semibold">Recherche : </Text>
                 {item.recherche}
@@ -105,23 +100,17 @@ export default function GroupDirectoryScreen() {
   );
 
   return (
-    <SafeAreaView style={{ flex: 1 }} className="bg-gray-50 dark:bg-gray-950">
+    <View style={{ flex: 1 }} className="bg-gray-100">
       {/* Header */}
-      <View className="flex-row items-center gap-3 px-5 py-4 bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800">
-        <Pressable
-          onPress={() => router.back()}
-          className="w-9 h-9 items-center justify-center -ml-2"
-        >
-          <IconSymbol name="chevron.left" size={22} color="#000" />
-        </Pressable>
-        <Text className="text-lg font-bold text-gray-900 dark:text-white">
-          Annuaire {groupMembers.length > 0 ? `(${groupMembers.length})` : ''}
-        </Text>
-      </View>
+      <GradientHeader
+        title="Annuaire"
+        subtitle={groupMembers.length > 0 ? `${groupMembers.length} membre${groupMembers.length > 1 ? 's' : ''}` : undefined}
+      />
+
 
       {/* Recherche */}
-      <View className="px-5 py-3 bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800">
-        <View className="flex-row items-center gap-2 bg-gray-100 dark:bg-gray-800 rounded-xl px-4 py-2.5">
+      <View className="px-4 pt-3">
+        <View className="flex-row items-center gap-2 bg-white rounded-xl px-4 py-3">
           <IconSymbol name="magnifyingglass" size={18} color="#9CA3AF" />
           <TextInput
             value={query}
@@ -140,20 +129,20 @@ export default function GroupDirectoryScreen() {
 
       {membersStatus === 'loading' && groupMembers.length === 0 ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#2345C2" />
+          <ActivityIndicator size="large" color={BRAND.blue} />
         </View>
       ) : (
         <FlatList
           data={filteredMembers}
           keyExtractor={(item) => String(item.id)}
           renderItem={renderMember}
-          contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
+          contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
           ListEmptyComponent={
-            <View className="items-center justify-center py-20 px-8">
-              <View className="bg-white dark:bg-gray-900 rounded-full p-6 mb-4">
-                <IconSymbol name="person.2.slash" size={40} color="#9CA3AF" />
+            <View className="bg-white rounded-2xl p-6 items-center">
+              <View className="bg-brand-50 rounded-full p-4 mb-3">
+                <IconSymbol name="person.2.slash" size={28} color={BRAND.blue} />
               </View>
-              <Text className="text-gray-900 dark:text-white font-semibold text-lg mb-1 text-center">
+              <Text className="text-lg font-bold text-gray-900 text-center mb-1">
                 {query ? 'Aucun résultat' : 'Aucun membre'}
               </Text>
               <Text className="text-gray-500 dark:text-gray-400 text-center">
@@ -165,6 +154,6 @@ export default function GroupDirectoryScreen() {
           }
         />
       )}
-    </SafeAreaView>
+    </View>
   );
 }

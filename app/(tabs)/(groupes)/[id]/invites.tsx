@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Text, SectionList, FlatList, Pressable, ActivityIndicator, SafeAreaView, RefreshControl, TextInput } from 'react-native';
+import { View, Text, SectionList, FlatList, Pressable, ActivityIndicator, RefreshControl, TextInput } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { BRAND } from '@/lib/brand';
+import { GradientHeader, HeaderPlus, HeaderTabs } from '@/components/ui/GradientHeader';
 import { useFocusEffect } from '@react-navigation/native';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
@@ -220,63 +222,53 @@ export default function GuestsScreen() {
   }, []);
 
   return (
-    <SafeAreaView style={{ flex: 1 }} className="bg-gray-50 dark:bg-gray-950">
-      <View className="flex-row items-center gap-3 px-5 py-4 bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800">
-        <Pressable onPress={goBack} className="w-9 h-9 items-center justify-center -ml-2">
-          <IconSymbol name="chevron.left" size={22} color="#000" />
-        </Pressable>
-        <Text className="text-lg font-bold text-gray-900 dark:text-white flex-1">Espace invités</Text>
-        {tab === 'upcoming' && (
-          <Pressable
-            onPress={() => router.push(`/(tabs)/(groupes)/${groupId}/invite-creer` as any)}
-            className="w-9 h-9 items-center justify-center bg-brand rounded-full active:opacity-80"
-          >
-            <IconSymbol name="plus" size={18} color="#fff" />
-          </Pressable>
-        )}
-        {tab === 'follow-up' && !followUpRestricted && (
-          <Pressable onPress={handleExportCsv} disabled={exporting} className="w-9 h-9 items-center justify-center active:opacity-70">
-            {exporting ? <ActivityIndicator size="small" color="#2345C2" /> : <IconSymbol name="square.and.arrow.up" size={20} color="#2345C2" />}
-          </Pressable>
-        )}
-      </View>
+    <View style={{ flex: 1 }} className="bg-gray-100">
+      <GradientHeader
+        title="Invités"
+        onBack={goBack}
+        right={
+          tab === 'upcoming' ? (
+            <HeaderPlus onPress={() => router.push(`/(tabs)/(groupes)/${groupId}/invite-creer` as any)} label="Proposer un invité" />
+          ) : tab === 'follow-up' && !followUpRestricted ? (
+            <Pressable
+              onPress={handleExportCsv}
+              disabled={exporting}
+              className="w-9 h-9 rounded-full items-center justify-center active:opacity-70"
+              style={{ backgroundColor: 'rgba(255,255,255,0.2)' }}
+              accessibilityLabel="Exporter en CSV"
+            >
+              {exporting ? <ActivityIndicator size="small" color="#fff" /> : <IconSymbol name="square.and.arrow.up" size={18} color="#fff" />}
+            </Pressable>
+          ) : undefined
+        }
+      >
+        <HeaderTabs
+          tabs={[
+            { key: 'upcoming', label: `À venir (${upcoming.length})` },
+            { key: 'follow-up', label: followUpRestricted ? 'Relances' : `Relances (${followUp.length})` },
+          ]}
+          value={tab}
+          onChange={setTab}
+        />
+      </GradientHeader>
 
-      <View className="flex-row gap-3 px-5 py-3 bg-white dark:bg-gray-900">
-        <Pressable
-          onPress={() => setTab('upcoming')}
-          className={`flex-1 py-2.5 rounded-xl ${tab === 'upcoming' ? 'bg-brand' : 'bg-gray-100 dark:bg-gray-800'}`}
-        >
-          <Text className={`text-center font-semibold text-sm ${tab === 'upcoming' ? 'text-white' : 'text-gray-600 dark:text-gray-300'}`}>
-            À venir ({upcoming.length})
-          </Text>
-        </Pressable>
-        <Pressable
-          onPress={() => setTab('follow-up')}
-          className={`flex-1 py-2.5 rounded-xl ${tab === 'follow-up' ? 'bg-brand' : 'bg-gray-100 dark:bg-gray-800'}`}
-        >
-          <Text className={`text-center font-semibold text-sm ${tab === 'follow-up' ? 'text-white' : 'text-gray-600 dark:text-gray-300'}`}>
-            Relances {followUpRestricted ? '🔒' : `(${followUp.length})`}
-          </Text>
-        </Pressable>
-      </View>
 
       {loading ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#2345C2" />
+          <ActivityIndicator size="large" color={BRAND.blue} />
         </View>
       ) : tab === 'upcoming' ? (
         <FlatList
           data={upcoming}
           keyExtractor={(item) => String(item.id)}
-          contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#2345C2" />}
+          contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={BRAND.blue} />}
           renderItem={({ item }) => {
             const info = upcomingStatusInfo(item.status);
             const isBusy = busyId === item.id;
             return (
               <View
                 className="bg-white dark:bg-gray-900 rounded-2xl p-4 mb-3"
-                style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2 }}
               >
                 <View className="flex-row items-center justify-between mb-1">
                   <Text className="text-base font-bold text-gray-900 dark:text-white flex-1">
@@ -292,7 +284,7 @@ export default function GuestsScreen() {
                   </Text>
                   {item.visitDate && (
                     <View className="flex-row items-center gap-1.5 mt-1">
-                      <IconSymbol name="calendar" size={13} color="#2345C2" />
+                      <IconSymbol name="calendar" size={13} color={BRAND.blue} />
                       <Text className="text-xs font-semibold text-brand-600">Vient le {formatShortDate(item.visitDate)}</Text>
                     </View>
                   )}
@@ -319,7 +311,7 @@ export default function GuestsScreen() {
                     <Pressable
                       onPress={() => handleMarkAttended(item)}
                       disabled={isBusy}
-                      className="rounded-full px-4 py-2 bg-green-500 self-start active:opacity-80"
+                      className="rounded-full px-4 py-2 bg-brand self-start active:opacity-80"
                     >
                       <Text className="text-xs font-bold text-white">{isBusy ? '...' : 'Marquer venu(e)'}</Text>
                     </Pressable>
@@ -329,11 +321,11 @@ export default function GuestsScreen() {
             );
           }}
           ListEmptyComponent={
-            <View className="items-center justify-center py-20 px-8">
-              <View className="bg-white dark:bg-gray-900 rounded-full p-6 mb-4">
-                <IconSymbol name="person.crop.circle.badge.plus" size={40} color="#9CA3AF" />
+            <View className="bg-white rounded-2xl p-6 items-center">
+              <View className="bg-brand-50 rounded-full p-4 mb-3">
+                <IconSymbol name="person.crop.circle.badge.plus" size={28} color={BRAND.blue} />
               </View>
-              <Text className="text-gray-900 dark:text-white font-semibold text-lg mb-1 text-center">
+              <Text className="text-lg font-bold text-gray-900 text-center mb-1">
                 Aucun invité à venir
               </Text>
               <Text className="text-gray-500 dark:text-gray-400 text-center">
@@ -346,11 +338,11 @@ export default function GuestsScreen() {
         <FlatList
           data={myGuests}
           keyExtractor={(item) => String(item.id)}
-          contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#2345C2" />}
+          contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={BRAND.blue} />}
           ListHeaderComponent={
             <View className="flex-row gap-2.5 bg-brand-50 dark:bg-brand-950/40 rounded-2xl p-3.5 mb-4">
-              <IconSymbol name="lock.fill" size={16} color="#2345C2" />
+              <IconSymbol name="lock.fill" size={16} color={BRAND.blue} />
               <Text className="text-xs text-brand-600 dark:text-brand-300 flex-1">
                 Les relances (conversion, export) sont réservées au président, vice-président ou secrétaire, avec un abonnement Pro ou supérieur.
                 {myGuests.length > 0 ? ' Voici où en sont les invités que tu as amenés :' : ''}
@@ -362,7 +354,6 @@ export default function GuestsScreen() {
             return (
               <View
                 className="bg-white dark:bg-gray-900 rounded-2xl p-4 mb-3"
-                style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2 }}
               >
                 <View className="flex-row items-center justify-between mb-1">
                   <Text className="text-base font-bold text-gray-900 dark:text-white flex-1">
@@ -380,11 +371,11 @@ export default function GuestsScreen() {
             );
           }}
           ListEmptyComponent={
-            <View className="items-center justify-center py-16 px-8">
-              <View className="bg-white dark:bg-gray-900 rounded-full p-6 mb-4">
-                <IconSymbol name="lock.fill" size={36} color="#9CA3AF" />
+            <View className="bg-white rounded-2xl p-6 items-center">
+              <View className="bg-brand-50 rounded-full p-4 mb-3">
+                <IconSymbol name="lock.fill" size={28} color={BRAND.blue} />
               </View>
-              <Text className="text-gray-900 dark:text-white font-semibold text-lg mb-1 text-center">
+              <Text className="text-lg font-bold text-gray-900 text-center mb-1">
                 Accès réservé
               </Text>
               <Text className="text-gray-500 dark:text-gray-400 text-center">
@@ -416,8 +407,8 @@ export default function GuestsScreen() {
           }
           sections={followUpSections}
           keyExtractor={(item) => String(item.id)}
-          contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#2345C2" />}
+          contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={BRAND.blue} />}
           renderSectionHeader={({ section }) => (
             <Text className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase mb-2 mt-4">{section.title}</Text>
           )}
@@ -429,7 +420,6 @@ export default function GuestsScreen() {
               <Pressable onPress={() => toggleExpand(item)} className="active:opacity-90 mb-3">
                 <View
                   className="bg-white dark:bg-gray-900 rounded-2xl p-4"
-                  style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2 }}
                 >
                   <View className="flex-row items-center justify-between mb-1">
                     <Text className="text-base font-bold text-gray-900 dark:text-white flex-1">
@@ -524,11 +514,11 @@ export default function GuestsScreen() {
             );
           }}
           ListEmptyComponent={
-            <View className="items-center justify-center py-20 px-8">
-              <View className="bg-white dark:bg-gray-900 rounded-full p-6 mb-4">
-                <IconSymbol name="checkmark.circle" size={40} color="#9CA3AF" />
+            <View className="bg-white rounded-2xl p-6 items-center">
+              <View className="bg-brand-50 rounded-full p-4 mb-3">
+                <IconSymbol name="checkmark.circle" size={28} color={BRAND.blue} />
               </View>
-              <Text className="text-gray-900 dark:text-white font-semibold text-lg mb-1 text-center">
+              <Text className="text-lg font-bold text-gray-900 text-center mb-1">
                 {followUp.length === 0 ? 'Aucun invité à suivre pour l\'instant' : 'Aucun invité pour ce filtre'}
               </Text>
               <Text className="text-gray-500 dark:text-gray-400 text-center">
@@ -540,6 +530,6 @@ export default function GuestsScreen() {
           }
         />
       )}
-    </SafeAreaView>
+    </View>
   );
 }

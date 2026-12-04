@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, KeyboardAvoidingView, Platform, ScrollView, TextInput, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router, useLocalSearchParams } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
+import { useLocalSearchParams } from 'expo-router';
+import { BRAND } from '@/lib/brand';
+import { GradientHeader } from '@/components/ui/GradientHeader';
 import { Calendar } from 'react-native-calendars';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useSuccessAlert, useErrorAlert } from '@/hooks/useAlert';
@@ -58,20 +59,12 @@ export default function CreateGuestScreen() {
     'rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 px-4 py-3.5 text-base text-gray-900 dark:text-white';
 
   return (
-    <View style={{ flex: 1 }} className="bg-white dark:bg-gray-950">
+    <View style={{ flex: 1 }} className="bg-gray-100">
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <LinearGradient colors={['#2345C2', '#3A5FE0']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ paddingBottom: 20 }}>
-          <SafeAreaView edges={['top']}>
-            <View className="flex-row items-center px-5 pt-3 pb-4">
-              <Pressable onPress={goBack} className="w-9 h-9 items-center justify-center -ml-2 mr-2">
-                <IconSymbol name="chevron.left" size={22} color="#fff" />
-              </Pressable>
-              <Text className="text-white text-lg font-bold">Nouvel invité</Text>
-            </View>
-          </SafeAreaView>
-        </LinearGradient>
+        <GradientHeader title="Nouvel invité" onBack={goBack} />
 
-        <ScrollView contentContainerStyle={{ padding: 20, gap: 14 }} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }} keyboardShouldPersistTaps="handled">
+          <View className="bg-white rounded-2xl p-4 gap-4">
           <View className="flex-row gap-3">
             <View className="flex-1 gap-2">
               <Text className="text-sm font-medium text-gray-700 dark:text-gray-300">Prénom</Text>
@@ -130,16 +123,18 @@ export default function CreateGuestScreen() {
             />
           </View>
 
+          </View>
+
           <Pressable
             onPress={handleCreate}
             disabled={isSending}
-            className={`rounded-2xl overflow-hidden mt-2 ${isSending ? 'opacity-60' : 'active:opacity-90'}`}
+            className={`rounded-2xl overflow-hidden ${isSending ? 'opacity-60' : 'active:opacity-90'}`}
           >
-            <LinearGradient colors={['#2345C2', '#3A5FE0']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingVertical: 16 }}>
+            <View style={{ backgroundColor: BRAND.blue, paddingVertical: 16 }}>
               <Text className="text-white text-center font-bold text-base">
                 {isSending ? 'Enregistrement...' : "Enregistrer l'invité"}
               </Text>
-            </LinearGradient>
+            </View>
           </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>

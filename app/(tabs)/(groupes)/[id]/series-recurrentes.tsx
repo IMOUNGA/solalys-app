@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, FlatList, Pressable, ActivityIndicator, SafeAreaView, RefreshControl } from 'react-native';
+import { View, Text, FlatList, Pressable, ActivityIndicator, RefreshControl } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
+import { BRAND } from '@/lib/brand';
+import { GradientHeader } from '@/components/ui/GradientHeader';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useSmartBack } from '@/hooks/useSmartBack';
 import { useSuccessAlert, useErrorAlert, useConfirmAlert } from '@/hooks/useAlert';
@@ -87,35 +89,30 @@ export default function RecurringSeriesScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1 }} className="bg-gray-50 dark:bg-gray-950">
-      <View className="flex-row items-center gap-3 px-5 py-4 bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800">
-        <Pressable onPress={goBack} className="w-9 h-9 items-center justify-center -ml-2">
-          <IconSymbol name="chevron.left" size={22} color="#000" />
-        </Pressable>
-        <Text className="text-lg font-bold text-gray-900 dark:text-white flex-1">Réunions récurrentes</Text>
-      </View>
+    <View style={{ flex: 1 }} className="bg-gray-100">
+      <GradientHeader title="Réunions récurrentes" onBack={goBack} />
+
 
       {loading ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#2345C2" />
+          <ActivityIndicator size="large" color={BRAND.blue} />
         </View>
       ) : (
         <FlatList
           data={series}
           keyExtractor={(item) => String(item.id)}
-          contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#2345C2" />}
+          contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={BRAND.blue} />}
           renderItem={({ item }) => {
             const isBusy = busyId === item.id;
             return (
               <View
                 className="bg-white dark:bg-gray-900 rounded-2xl p-4 mb-3"
-                style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2 }}
               >
                 <View className="flex-row items-center justify-between mb-1">
                   <Text className="text-base font-bold text-gray-900 dark:text-white flex-1">{item.name}</Text>
                   <View className="rounded-full px-2.5 py-1" style={{ backgroundColor: item.active ? '#10B98122' : '#9CA3AF22' }}>
-                    <Text className="text-xs font-semibold" style={{ color: item.active ? '#10B981' : '#6B7280' }}>
+                    <Text className="text-xs font-semibold" style={{ color: item.active ? BRAND.blue : '#6B7280' }}>
                       {item.active ? 'Active' : 'En pause'}
                     </Text>
                   </View>
@@ -142,11 +139,11 @@ export default function RecurringSeriesScreen() {
             );
           }}
           ListEmptyComponent={
-            <View className="items-center justify-center py-20 px-8">
-              <View className="bg-white dark:bg-gray-900 rounded-full p-6 mb-4">
-                <IconSymbol name="arrow.triangle.2.circlepath" size={40} color="#9CA3AF" />
+            <View className="bg-white rounded-2xl p-6 items-center">
+              <View className="bg-brand-50 rounded-full p-4 mb-3">
+                <IconSymbol name="arrow.triangle.2.circlepath" size={28} color={BRAND.blue} />
               </View>
-              <Text className="text-gray-900 dark:text-white font-semibold text-lg mb-1 text-center">
+              <Text className="text-lg font-bold text-gray-900 text-center mb-1">
                 Aucune réunion récurrente
               </Text>
               <Text className="text-gray-500 dark:text-gray-400 text-center">
@@ -156,6 +153,6 @@ export default function RecurringSeriesScreen() {
           }
         />
       )}
-    </SafeAreaView>
+    </View>
   );
 }
