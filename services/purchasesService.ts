@@ -1,4 +1,4 @@
-import Purchases, { PurchasesPackage, LOG_LEVEL } from 'react-native-purchases';
+import Purchases, { PurchasesPackage, LOG_LEVEL, INTRO_ELIGIBILITY_STATUS } from 'react-native-purchases';
 import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 
@@ -56,6 +56,46 @@ export async function getAvailablePackages(): Promise<PurchasesPackage[]> {
   if (!configured) return [];
   const offerings = await Purchases.getOfferings();
   return offerings.current?.availablePackages ?? [];
+}
+
+/**
+ * Essai gratuit proposé par le store pour ce package (offre d'introduction
+ * à 0), ex. « 1 mois offert ». null s'il n'y en a pas.
+ */
+export function freeTrialLabel(pkg: PurchasesPackage): string | null {
+  const intro = pkg.product.introPrice;
+  if (!intro || intro.price !== 0) return null;
+  const n = intro.periodNumberOfUnits * Math.max(intro.cycles, 1);
+  switch (intro.periodUnit) {
+    case 'DAY':
+      return `${n} jour${n > 1 ? 's' : ''} offert${n > 1 ? 's' : ''}`;
+    case 'WEEK':
+      return `${n} semaine${n > 1 ? 's' : ''} offerte${n > 1 ? 's' : ''}`;
+    case 'MONTH':
+      return `${n} mois offert${n > 1 ? 's' : ''}`;
+    case 'YEAR':
+      return `${n} an${n > 1 ? 's' : ''} offert${n > 1 ? 's' : ''}`;
+    default:
+      return null;
+  }
+}
+
+/**
+ * Identifiants des produits dont l'essai gratuit est réellement accessible à
+ * l'utilisateur (Apple ne l'accorde qu'une fois par groupe d'abonnements).
+ * Statut inconnu = on n'affiche pas l'essai, comme le recommande RevenueCat.
+ */
+export async function getFreeTrialEligibleProductIds(packages: PurchasesPackage[]): Promise<Set<string>> {
+  const withTrial = packages.filter((p) => freeTrialLabel(p)).map((p) => p.product.identifier);
+  if (!configured || withTrial.length === 0) return new Set();
+  try {
+    const result = await Purchases.checkTrialOrIntroductoryPriceEligibility(withTrial);
+    return new Set(
+      withTrial.filter((id) => result[id]?.status === INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_ELIGIBLE),
+    );
+  } catch {
+    return new Set();
+  }
 }
 
 /**

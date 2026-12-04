@@ -9,7 +9,13 @@ import { useSuccessAlert, useErrorAlert } from '@/hooks/useAlert';
 import { apiService } from '@/services/apiService';
 import * as WebBrowser from 'expo-web-browser';
 import { openSitePage } from '@/lib/links';
-import { getAvailablePackages, purchasePackage, restorePurchases } from '@/services/purchasesService';
+import {
+  freeTrialLabel,
+  getAvailablePackages,
+  getFreeTrialEligibleProductIds,
+  purchasePackage,
+  restorePurchases,
+} from '@/services/purchasesService';
 
 type Tier = 'gratuit' | 'pro' | 'organisateur';
 type Period = 'monthly' | 'annual';
@@ -85,6 +91,7 @@ export default function AbonnementScreen() {
   const [paidTier, setPaidTier] = useState<Tier>('gratuit');
   const [source, setSource] = useState<string | null>(null);
   const [packages, setPackages] = useState<PurchasesPackage[]>([]);
+  const [trialEligible, setTrialEligible] = useState<Set<string>>(new Set());
   const [period, setPeriod] = useState<Period>('annual');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -108,8 +115,10 @@ export default function AbonnementScreen() {
     try {
       const pkgs = await getAvailablePackages();
       setPackages(pkgs);
+      setTrialEligible(await getFreeTrialEligibleProductIds(pkgs));
     } catch {
       setPackages([]);
+      setTrialEligible(new Set());
     }
   }, []);
 
@@ -294,6 +303,8 @@ export default function AbonnementScreen() {
                 const isCurrent = currentTier === tier;
                 const isPurchasing = pkg ? purchasingId === pkg.identifier : false;
                 const tierSavings = savingsPct(tier);
+                const trial =
+                  pkg && trialEligible.has(pkg.product.identifier) ? freeTrialLabel(pkg) : null;
 
                 return (
                   <View
@@ -332,6 +343,11 @@ export default function AbonnementScreen() {
                         </Text>
                       </View>
                     )}
+                    {pkg && trial && (
+                      <Text className="text-sm font-semibold mb-1" style={{ color: BRAND.blue }}>
+                        {`${trial}, puis ${pkg.product.priceString}/${period === 'annual' ? 'an' : 'mois'}`}
+                      </Text>
+                    )}
                     {period === 'annual' && tierSavings && (
                       <Text className="text-xs font-semibold text-gold-600 mb-3">
                         Économisez {tierSavings}% par rapport au mensuel
@@ -354,7 +370,15 @@ export default function AbonnementScreen() {
                     >
                       <View style={{ backgroundColor: BRAND.blue, paddingVertical: 14 }}>
                         <Text className="text-white text-center font-bold">
-                          {isCurrent ? 'Palier actuel' : isPurchasing ? '...' : pkg ? `S'abonner — ${pkg.product.priceString}` : 'Indisponible'}
+                          {isCurrent
+                            ? 'Palier actuel'
+                            : isPurchasing
+                              ? '...'
+                              : !pkg
+                                ? 'Indisponible'
+                                : trial
+                                  ? `Commencer — ${trial}`
+                                  : `S'abonner — ${pkg.product.priceString}`}
                         </Text>
                       </View>
                     </Pressable>
