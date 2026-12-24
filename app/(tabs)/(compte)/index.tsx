@@ -289,6 +289,7 @@ const CompteScreen = () => {
 
                 <MenuGroup title="Mon compte">
                     <MenuItem icon="person.circle" label="Mes informations" onPress={() => router.push('/(tabs)/(compte)/account-settings')} />
+                    <MenuItem icon="nosign" label="Personnes bloquées" onPress={() => router.push('/(tabs)/(compte)/personnes-bloquees' as any)} />
                 </MenuGroup>
 
                 <MenuGroup title="Aide et infos">

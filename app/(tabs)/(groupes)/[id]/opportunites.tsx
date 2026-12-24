@@ -7,6 +7,8 @@ import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Avatar } from '@/components/Avatar';
 import { useAppSelector } from '@/hooks/useRedux';
 import { useSuccessAlert, useErrorAlert, useConfirmAlert } from '@/hooks/useAlert';
+import { ReportButton } from '@/components/moderation/ReportButton';
+import { useBlocksChanged } from '@/hooks/useBlocksChanged';
 import { useSmartBack } from '@/hooks/useSmartBack';
 import { apiService } from '@/services/apiService';
 import { Opportunity, OPPORTUNITY_TYPES } from '@/types/opportunity';
@@ -53,6 +55,8 @@ export default function OpportunitiesScreen() {
       setLoading(false);
     })();
   }, [load]);
+
+  useBlocksChanged(load);
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -167,6 +171,14 @@ export default function OpportunitiesScreen() {
             </Text>
           </View>
           <Text className="text-xs text-gray-400 dark:text-gray-500">{formatDate(item.createdat)}</Text>
+          {!isAuthor && (
+            <ReportButton
+              variant="dots"
+              target={{ type: 'opportunity', id: item.id }}
+              title={item.title}
+              author={`${item.user.firstname} ${item.user.lastname}`}
+            />
+          )}
         </View>
 
         <View className="flex-row items-center justify-between pt-3 border-t border-gray-100 dark:border-gray-800">

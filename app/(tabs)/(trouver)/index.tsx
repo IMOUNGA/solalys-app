@@ -8,6 +8,7 @@ import { useAppDispatch, useAppSelector } from '@/hooks/useRedux';
 import { fetchEventsThunk } from '@/store/thunks/eventsThunks';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useBlocksChanged } from '@/hooks/useBlocksChanged';
 import { apiService } from '@/services/apiService';
 import { calculateDistance, formatDistance } from '@/utils/distance';
 import { NotificationBell } from '@/components/NotificationBell';
@@ -97,6 +98,14 @@ export default function TrouverScreen() {
     loadNearbyGroups();
   }, [loadNearbyGroups, user?.id]);
 
+  // Personne bloquée ou débloquée : événements, groupes et recherche à jour.
+  const [blocksVersion, setBlocksVersion] = useState(0);
+  useBlocksChanged(() => {
+    dispatch(fetchEventsThunk({}));
+    loadNearbyGroups();
+    setBlocksVersion((v) => v + 1);
+  });
+
   // Recherche automatique dès 3 caractères ou si géolocalisation activée
   useEffect(() => {
     const performAutoSearch = async () => {
@@ -129,7 +138,7 @@ export default function TrouverScreen() {
     };
 
     performAutoSearch();
-  }, [debouncedQuery, useGeolocation, debouncedRadius, userLocation, user, authStatus]);
+  }, [debouncedQuery, useGeolocation, debouncedRadius, userLocation, user, authStatus, blocksVersion]);
 
   // Demander permission géolocalisation
   const requestLocationPermission = async () => {

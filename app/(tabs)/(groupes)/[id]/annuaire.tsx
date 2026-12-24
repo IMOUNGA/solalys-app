@@ -6,6 +6,7 @@ import { GradientHeader } from '@/components/ui/GradientHeader';
 import { useAppDispatch, useAppSelector } from '@/hooks/useRedux';
 import { fetchGroupMembersThunk } from '@/store/thunks/groupsThunks';
 import { IconSymbol } from '@/components/ui/icon-symbol';
+import { ReportButton } from '@/components/moderation/ReportButton';
 import { Avatar } from '@/components/Avatar';
 import type { GroupMember } from '@/types/group';
 
@@ -13,6 +14,7 @@ export default function GroupDirectoryScreen() {
   const { id } = useLocalSearchParams();
   const dispatch = useAppDispatch();
   const { groupMembers, membersStatus } = useAppSelector((state) => state.groups);
+  const { user } = useAppSelector((state) => state.auth);
   const [query, setQuery] = useState('');
 
   useEffect(() => {
@@ -72,6 +74,14 @@ export default function GroupDirectoryScreen() {
             </Text>
           )}
         </View>
+        {Number(user?.id) !== item.id && (
+          <ReportButton
+            variant="dots"
+            target={{ type: 'user', id: item.id }}
+            title={`${item.firstname} ${item.lastname}`}
+            author={`${item.firstname} ${item.lastname}`}
+          />
+        )}
       </View>
 
       {(item.offre || item.recherche) && (

@@ -84,6 +84,7 @@ export default function RootLayout() {
                                 <Stack.Screen name="onboarding" options={{headerShown: false, gestureEnabled: false}}/>
                                 <Stack.Screen name="notifications" options={{headerShown: false}}/>
                                 <Stack.Screen name="reinitialiser-mot-de-passe" options={{headerShown: false}}/>
+                                <Stack.Screen name="signaler" options={{headerShown: false}}/>
                                 <Stack.Screen name="invitation" options={{headerShown: false}}/>
                                 <Stack.Screen name="rejoindre/[token]" options={{headerShown: false}}/>
                                 <Stack.Screen name="presence/[eventId]/[code]" options={{headerShown: false}}/>

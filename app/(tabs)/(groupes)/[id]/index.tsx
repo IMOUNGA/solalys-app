@@ -12,6 +12,9 @@ import { useSuccessAlert, useErrorAlert, useConfirmAlert } from '@/hooks/useAler
 import { GroupHighlights } from '@/components/group/GroupHighlights';
 import { GroupCover, GroupBadge } from '@/components/group/GroupCover';
 import { FormBlock } from '@/components/event/form/FormBlock';
+import { ReportButton } from '@/components/moderation/ReportButton';
+import { useBlocksChanged } from '@/hooks/useBlocksChanged';
+import { useSmartBack } from '@/hooks/useSmartBack';
 import { BRAND } from '@/lib/brand';
 import { weeklyRhythm } from '@/lib/rhythm';
 import { relativeDay, shortDateTime } from '@/lib/myEvents';
@@ -47,6 +50,12 @@ export default function GroupDetailScreen() {
       dispatch(clearCurrentGroup());
     };
   }, [id]);
+
+  const goBack = useSmartBack();
+  // Créateur bloqué depuis cette fiche : on la quitte.
+  useBlocksChanged((blocked) => {
+    if (blocked?.type === 'group' && blocked.id === Number(id)) goBack();
+  });
 
   const groupPath = `/(tabs)/(groupes)/${id}`;
 
@@ -319,6 +328,14 @@ export default function GroupDetailScreen() {
           <Pressable onPress={handleLeave} disabled={isLeaving} className="mt-4 py-3 items-center active:opacity-60">
             <Text className="text-sm font-semibold text-red-500">{isLeaving ? 'Un instant...' : 'Quitter le groupe'}</Text>
           </Pressable>
+        )}
+        {user && !isCreator && (
+          <ReportButton
+            variant="link"
+            target={{ type: 'group', id: currentGroup.id }}
+            title={currentGroup.name}
+            author={currentGroup.creator ? `${currentGroup.creator.firstname} ${currentGroup.creator.lastname}` : 'le créateur du groupe'}
+          />
         )}
       </ScrollView>
 

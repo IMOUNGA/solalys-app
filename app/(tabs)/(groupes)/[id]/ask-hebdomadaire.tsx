@@ -7,6 +7,8 @@ import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Avatar } from '@/components/Avatar';
 import { useAppSelector } from '@/hooks/useRedux';
 import { useSuccessAlert, useErrorAlert, useConfirmAlert } from '@/hooks/useAlert';
+import { ReportButton } from '@/components/moderation/ReportButton';
+import { useBlocksChanged } from '@/hooks/useBlocksChanged';
 import { apiService } from '@/services/apiService';
 import { WeeklyAsk } from '@/types/weeklyAsk';
 
@@ -48,6 +50,8 @@ export default function WeeklyAskScreen() {
       setLoading(false);
     })();
   }, [load]);
+
+  useBlocksChanged(load);
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -206,6 +210,12 @@ export default function WeeklyAskScreen() {
                     </Text>
                   </View>
                   <Text className="text-xs text-gray-400 dark:text-gray-500">{formatDate(item.createdat)}</Text>
+                  <ReportButton
+                    variant="dots"
+                    target={{ type: 'weekly_ask', id: item.id }}
+                    title={`Demande de ${item.user.firstname} ${item.user.lastname}`}
+                    author={`${item.user.firstname} ${item.user.lastname}`}
+                  />
                 </View>
                 <Text className="text-sm text-gray-900 dark:text-white">{item.content}</Text>
               </View>

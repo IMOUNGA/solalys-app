@@ -16,6 +16,9 @@ import { calculateDistance, formatDistance } from '@/utils/distance';
 import { apiService } from '@/services/apiService';
 import { AttendanceCard } from '@/components/event/AttendanceCard';
 import { GroupBadge } from '@/components/group/GroupCover';
+import { ReportButton } from '@/components/moderation/ReportButton';
+import { useBlocksChanged } from '@/hooks/useBlocksChanged';
+import { useSmartBack } from '@/hooks/useSmartBack';
 import { BRAND } from '@/lib/brand';
 
 const { width } = Dimensions.get('window');
@@ -48,6 +51,11 @@ export default function EventDetailScreen() {
   const showSuccess = useSuccessAlert();
   const showError = useErrorAlert();
   const showConfirm = useConfirmAlert();
+  const goBack = useSmartBack();
+  // Organisateur bloqué depuis cette fiche : on la quitte.
+  useBlocksChanged((blocked) => {
+    if (blocked?.type === 'event' && blocked.id === eventId) goBack();
+  });
   const [isStoppingRecurrence, setIsStoppingRecurrence] = useState(false);
 
   // À chaque retour sur l'écran : recharger si le store contient un autre événement.
@@ -410,6 +418,15 @@ export default function EventDetailScreen() {
           <Section title="À propos">
             <Text className="text-sm text-gray-700 leading-6 py-3">{currentEvent.description}</Text>
           </Section>
+        )}
+
+        {user && Number(user.id) !== currentEvent.userId && (
+          <ReportButton
+            variant="link"
+            target={{ type: 'event', id: currentEvent.id }}
+            title={currentEvent.name}
+            author={currentEvent.user ? `${currentEvent.user.firstname} ${currentEvent.user.lastname}` : "l'organisateur"}
+          />
         )}
       </ScrollView>
       {/* Participer / ne plus participer (rien à faire sur un événement terminé) */}

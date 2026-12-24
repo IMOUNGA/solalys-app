@@ -5,6 +5,8 @@ import { IconSymbol } from '@/components/ui/icon-symbol';
 import { GradientHeader } from '@/components/ui/GradientHeader';
 import { GroupBadge } from '@/components/group/GroupCover';
 import { useSuccessAlert, useErrorAlert } from '@/hooks/useAlert';
+import { ReportButton } from '@/components/moderation/ReportButton';
+import { useBlocksChanged } from '@/hooks/useBlocksChanged';
 import { apiService } from '@/services/apiService';
 import { BRAND } from '@/lib/brand';
 import { weeklyRhythm } from '@/lib/rhythm';
@@ -73,6 +75,8 @@ export default function InvitationsScreen() {
     })();
   }, [load]);
 
+  useBlocksChanged(load);
+
   const onRefresh = async () => {
     setRefreshing(true);
     await load();
@@ -130,11 +134,19 @@ export default function InvitationsScreen() {
           <IconSymbol name="chevron.right" size={14} color="#9CA3AF" />
         </Pressable>
 
-        <Text className="text-sm text-gray-600 mt-3">
-          {'Invité par '}
-          <Text className="font-semibold text-gray-900">{`${item.invitedBy.firstname} ${item.invitedBy.lastname}`}</Text>
-          {` · ${since(item.createdat)}`}
-        </Text>
+        <View className="flex-row items-center gap-2 mt-3">
+          <Text className="flex-1 text-sm text-gray-600">
+            {'Invité par '}
+            <Text className="font-semibold text-gray-900">{`${item.invitedBy.firstname} ${item.invitedBy.lastname}`}</Text>
+            {` · ${since(item.createdat)}`}
+          </Text>
+          <ReportButton
+            variant="dots"
+            target={{ type: 'invitation', id: item.id }}
+            title={`Invitation de ${item.group.name}`}
+            author={`${item.invitedBy.firstname} ${item.invitedBy.lastname}`}
+          />
+        </View>
 
         <View className="flex-row gap-2 mt-3">
           <Pressable

@@ -53,6 +53,8 @@ const MAPPING = {
   'doc.text': 'description',
   'person.crop.circle.fill': 'account-circle',
   'ellipsis': 'more-horiz',
+  'flag': 'outlined-flag',
+  'nosign': 'block',
   'chevron.up': 'expand-less',
   'chevron.down': 'expand-more',
   'exclamationmark.triangle.fill': 'warning',
