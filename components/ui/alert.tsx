@@ -61,6 +61,9 @@ export const Alert = () => {
             onRequestClose={hideAlert}
         >
             <Pressable
+                // Sinon VoiceOver lit toute la boîte comme un seul élément, sans
+                // pouvoir atteindre les boutons.
+                accessible={false}
                 className="flex-1 bg-black/50 items-center justify-center px-8"
                 onPress={hideAlert}
             >
@@ -71,7 +74,7 @@ export const Alert = () => {
                     }}
                     className="bg-white rounded-2xl w-full max-w-sm overflow-hidden"
                 >
-                    <Pressable>
+                    <Pressable accessible={false}>
                         {/* Contenu */}
                         <View className="p-6 gap-3">
                             <Text className="text-xl font-bold text-gray-900">
@@ -94,6 +97,7 @@ export const Alert = () => {
                                 return (
                                     <React.Fragment key={index}>
                                         <Pressable
+                                            accessibilityRole="button"
                                             className={`py-4 px-6 active:bg-gray-100 ${
                                                 !isLast ? 'border-b border-gray-200' : ''
                                             }`}

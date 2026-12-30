@@ -202,10 +202,12 @@ export default function GouvernanceScreen() {
         onRequestClose={() => setYearPickerVisible(false)}
       >
         <Pressable
+          accessible={false}
           className="flex-1 bg-black/40 items-center justify-center px-10"
           onPress={() => setYearPickerVisible(false)}
         >
           <Pressable
+            accessible={false}
             onPress={(e) => e.stopPropagation()}
             className="bg-white dark:bg-gray-900 rounded-2xl w-full overflow-hidden"
             style={{ maxWidth: 280 }}

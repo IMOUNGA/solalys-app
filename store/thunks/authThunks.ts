@@ -98,8 +98,9 @@ export const loadSessionThunk = createAsyncThunk('auth/loadSession', async (_, {
         return { hasToken: true, user: data }
     } catch (error: any) {
         const persistedUser = (getState() as RootState).auth.user
-        if (!error?.response && persistedUser) {
-            // Pas de réseau : on garde la session locale, elle sera revérifiée plus tard.
+        const status = error?.response?.status
+        if ((!status || status === 429 || status >= 500) && persistedUser) {
+            // Pas de réseau ou serveur en panne : on garde la session locale, elle sera revérifiée plus tard.
             return { hasToken: true, user: persistedUser }
         }
         return { hasToken: false, user: null }

@@ -608,8 +608,9 @@ export default function DashboardScreen() {
       </GradientHeader>
 
       <Modal visible={yearPickerVisible} transparent animationType="fade" onRequestClose={() => setYearPickerVisible(false)}>
-        <Pressable className="flex-1 bg-black/40 items-center justify-center px-10" onPress={() => setYearPickerVisible(false)}>
+        <Pressable accessible={false} className="flex-1 bg-black/40 items-center justify-center px-10" onPress={() => setYearPickerVisible(false)}>
           <Pressable
+            accessible={false}
             onPress={(e) => e.stopPropagation()}
             className="bg-white dark:bg-gray-900 rounded-2xl w-full overflow-hidden"
             style={{ maxWidth: 280 }}
@@ -641,14 +642,15 @@ export default function DashboardScreen() {
       </Modal>
 
       <Modal visible={groupPickerVisible} transparent animationType="fade" onRequestClose={() => setGroupPickerVisible(false)}>
-        <Pressable className="flex-1 bg-black/40 items-center justify-center px-10" onPress={() => setGroupPickerVisible(false)}>
+        <Pressable accessible={false} className="flex-1 bg-black/40 items-center justify-center px-10" onPress={() => setGroupPickerVisible(false)}>
           <Pressable
+            accessible={false}
             onPress={(e) => e.stopPropagation()}
             className="bg-white dark:bg-gray-900 rounded-2xl w-full overflow-hidden"
             style={{ maxWidth: 320 }}
           >
             <Text className="text-sm font-bold text-gray-900 dark:text-white px-5 pt-4 pb-2">
-              {CREATE_LABEL_BY_TAB[tab]} — dans quel groupe ?
+              {CREATE_LABEL_BY_TAB[tab]} : dans quel groupe ?
             </Text>
             {myGroups.map((group) => (
               <Pressable

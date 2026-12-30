@@ -1,9 +1,11 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { useReconnected } from '@/lib/connectivity';
 import { Pressable, Text, View, RefreshControl, ScrollView, SafeAreaView, ActivityIndicator, Platform } from "react-native";
 import { router } from "expo-router";
 import Constants from 'expo-constants';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as ImagePicker from 'expo-image-picker';
+import { PHOTO_PICKER_OPTIONS } from '@/lib/photoPicker';
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { Avatar } from "@/components/Avatar";
 import { useAppDispatch, useAppSelector } from '@/hooks/useRedux';
@@ -106,6 +108,12 @@ const CompteScreen = () => {
         loadCA(hasPro);
     }, [hasPro, loadCA]);
 
+    useReconnected(() => {
+        if (!isAuthenticated) return;
+        dispatch(fetchMyGroupsThunk());
+        dispatch(fetchMyParticipationsThunk());
+    });
+
     const handleLogout = () => {
         showConfirm(
             'Voulez-vous vraiment vous déconnecter ?',
@@ -144,10 +152,9 @@ const CompteScreen = () => {
 
         try {
             const result = await ImagePicker.launchImageLibraryAsync({
-                mediaTypes: ImagePicker.MediaTypeOptions.Images,
+                ...PHOTO_PICKER_OPTIONS,
                 allowsEditing: true,
                 aspect: [1, 1],
-                quality: 0.8,
             });
 
             if (result.canceled || !result.assets || result.assets.length === 0) {

@@ -18,6 +18,7 @@ import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Calendar } from 'react-native-calendars';
 import * as ImagePicker from 'expo-image-picker';
+import { PHOTO_PICKER_OPTIONS } from '@/lib/photoPicker';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useAppDispatch, useAppSelector } from '@/hooks/useRedux';
 import { apiService } from '@/services/apiService';
@@ -35,6 +36,7 @@ import { BRAND, initialsOf } from '@/lib/brand';
 
 const MAX_DESCRIPTION_LENGTH = 500;
 const MAX_IMAGES = 5;
+const DEFAULT_START: TimeOfDay = { hours: 14, minutes: 0 };
 const DEFAULT_SEATS = 20;
 
 const WEEKDAYS_PLURAL = ['dimanches', 'lundis', 'mardis', 'mercredis', 'jeudis', 'vendredis', 'samedis'];
@@ -57,9 +59,14 @@ export default function CreateEventScreen() {
   const [description, setDescription] = useState('');
   const [images, setImages] = useState<ImagePicker.ImagePickerAsset[]>([]);
 
-  const [date, setDate] = useState(new Date());
+  // 14h déjà passé : on propose demain plutôt qu'un horaire refusé par le serveur.
+  const [date, setDate] = useState(() => {
+    const day = new Date();
+    if (day.getHours() >= DEFAULT_START.hours) day.setDate(day.getDate() + 1);
+    return day;
+  });
   const [showCalendar, setShowCalendar] = useState(false);
-  const [startTime, setStartTime] = useState<TimeOfDay>({ hours: 14, minutes: 0 });
+  const [startTime, setStartTime] = useState<TimeOfDay>(DEFAULT_START);
   const [endTime, setEndTime] = useState<TimeOfDay>({ hours: 16, minutes: 0 });
   const [timeSheet, setTimeSheet] = useState<'start' | 'end' | null>(null);
   const [isRecurring, setIsRecurring] = useState(false);
@@ -85,9 +92,11 @@ export default function CreateEventScreen() {
     ? manual.city.trim().length > 0 && manual.country.trim().length > 0
     : place !== null;
   const timesValid = toMinutes(endTime) > toMinutes(startTime);
+  const isPast = new Date(date).setHours(startTime.hours, startTime.minutes, 0, 0) <= Date.now();
   const missing = [
     !name.trim() && 'un titre',
     !hasPlace && 'un lieu',
+    isPast && 'une date à venir',
     !timesValid && 'une heure de fin après le début',
     isRecurring && !selectedGroupId && 'un groupe (pour un événement récurrent)',
   ].filter(Boolean) as string[];
@@ -106,9 +115,8 @@ export default function CreateEventScreen() {
   const pickImages = async () => {
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        ...PHOTO_PICKER_OPTIONS,
         allowsMultipleSelection: true,
-        quality: 0.8,
         selectionLimit: MAX_IMAGES - images.length,
       });
       if (!result.canceled && result.assets) {

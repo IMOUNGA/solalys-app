@@ -329,7 +329,7 @@ export default function GuestsScreen() {
                 Aucun invité à venir
               </Text>
               <Text className="text-gray-500 dark:text-gray-400 text-center">
-                N’importe quel membre peut proposer un invité — la demande sera validée par la gouvernance du groupe
+                N’importe quel membre peut proposer un invité : la demande sera validée par la gouvernance du groupe
               </Text>
             </View>
           }

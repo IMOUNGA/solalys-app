@@ -1,7 +1,7 @@
 export const OPPORTUNITY_TYPES = [
   { value: 'prestataire', label: 'Prestataire', icon: 'wrench.fill' },
   { value: 'levee_fonds', label: 'Levée de fonds', icon: 'chart.line.uptrend.xyaxis' },
-  { value: 'partenariat', label: 'Partenariat', icon: 'handshake.fill' },
+  { value: 'partenariat', label: 'Partenariat', icon: 'person.2.fill' },
   { value: 'recrutement', label: 'Recrutement', icon: 'person.badge.plus' },
   { value: 'autre', label: 'Autre', icon: 'ellipsis.circle.fill' },
 ] as const;

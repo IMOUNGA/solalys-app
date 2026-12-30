@@ -19,7 +19,7 @@ import { BRAND } from '@/lib/brand';
 import { weeklyRhythm } from '@/lib/rhythm';
 import { relativeDay, shortDateTime } from '@/lib/myEvents';
 
-const MAX_STACKED_AVATARS = 6;
+const MAX_STACKED_AVATARS = 5;
 const COVER_HEIGHT = 150;
 
 /** « Mardi 8 déc., 8h00 » */
@@ -271,7 +271,7 @@ export default function GroupDetailScreen() {
                   </View>
                 )}
               </View>
-              <Text className="flex-1 text-sm text-gray-600 ml-3">{`${memberCount} membre${memberCount > 1 ? 's' : ''}`}</Text>
+              <Text className="flex-1 text-sm text-gray-600 ml-3" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{`${memberCount} membre${memberCount > 1 ? 's' : ''}`}</Text>
               <Text style={{ color: BRAND.blue }} className="text-sm font-semibold mr-1">
                 Annuaire
               </Text>

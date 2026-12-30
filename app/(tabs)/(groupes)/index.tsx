@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useReconnected } from '@/lib/connectivity';
 import { View, Text, ScrollView, Pressable, RefreshControl, ActivityIndicator, SafeAreaView } from 'react-native';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -100,6 +101,7 @@ export default function GroupesScreen() {
     await Promise.all([dispatch(fetchMyGroupsThunk()), loadInvitations()]);
     setRefreshing(false);
   };
+  useReconnected(onRefresh);
 
   // Mes groupes d'abord, puis ceux dont je suis membre (ordre alphabétique conservé).
   const groups = [...myGroups].sort(

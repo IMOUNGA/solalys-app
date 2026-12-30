@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { View, Text, Pressable, ActivityIndicator, ScrollView, RefreshControl } from 'react-native';
+import { View, Text, Platform, Pressable, ActivityIndicator, ScrollView, RefreshControl } from 'react-native';
 import { BRAND } from '@/lib/brand';
 import { GradientHeader } from '@/components/ui/GradientHeader';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -185,6 +185,8 @@ export default function AbonnementScreen() {
   };
 
   const topSavingsPct = Math.max(savingsPct('pro') ?? 0, savingsPct('organisateur') ?? 0) || null;
+  // Remises différentes selon la formule : la pastille annonce un maximum.
+  const sameSavings = savingsPct('pro') === savingsPct('organisateur');
 
   const renewalLabel = useMemo(() => {
     const date = formatDate(periodEnd);
@@ -288,7 +290,7 @@ export default function AbonnementScreen() {
                       {p === 'annual' && topSavingsPct && (
                         <View className="rounded-full px-1.5 py-0.5" style={{ backgroundColor: BRAND.gold }}>
                           <Text className="text-[10px] font-bold" style={{ color: '#5A3D00' }}>
-                            -{topSavingsPct}%
+                            {sameSavings ? '' : 'jusqu’à '}-{topSavingsPct} %
                           </Text>
                         </View>
                       )}
@@ -350,7 +352,7 @@ export default function AbonnementScreen() {
                     )}
                     {period === 'annual' && tierSavings && (
                       <Text className="text-xs font-semibold text-gold-600 mb-3">
-                        Économisez {tierSavings}% par rapport au mensuel
+                        Économisez {tierSavings} % par rapport au mensuel
                       </Text>
                     )}
 
@@ -377,8 +379,8 @@ export default function AbonnementScreen() {
                               : !pkg
                                 ? 'Indisponible'
                                 : trial
-                                  ? `Commencer — ${trial}`
-                                  : `S'abonner — ${pkg.product.priceString}`}
+                                  ? `Commencer : ${trial}`
+                                  : `S'abonner : ${pkg.product.priceString}`}
                         </Text>
                       </View>
                     </Pressable>
@@ -397,7 +399,7 @@ export default function AbonnementScreen() {
           {hasAnyPackage && (
             <View className="items-center gap-2">
               <Text className="text-[11px] text-gray-400 dark:text-gray-500 text-center leading-4 px-4">
-                L’abonnement se renouvelle automatiquement sauf annulation au moins 24h avant la fin de la période en cours, dans les réglages de votre compte App Store / Google Play.
+                L’abonnement se renouvelle automatiquement sauf annulation au moins 24 h avant la fin de la période en cours, dans les réglages de votre compte {Platform.OS === 'ios' ? 'App Store' : 'Google Play'}.
               </Text>
               <View className="flex-row gap-4">
                 <Pressable onPress={() => openSitePage('cgu')}>

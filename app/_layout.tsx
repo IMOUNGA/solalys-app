@@ -20,6 +20,8 @@ import {ReactNode, useEffect} from "react";
 import {loadSessionThunk} from "@/store/thunks/authThunks";
 import {AlertProvider} from "@/contexts/AlertContext";
 import {Alert} from "@/components/ui/alert";
+import {OfflineBanner} from "@/components/ui/OfflineBanner";
+import {useReconnected} from "@/lib/connectivity";
 import { ActivityIndicator, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import {useAppDispatch, useAppSelector} from "@/hooks/useRedux";
@@ -58,6 +60,11 @@ function SessionInitializer() {
         }
     }, [user, status]);
 
+    // Session gardée sans avoir pu être vérifiée : on la revérifie au retour du réseau.
+    useReconnected(() => {
+        dispatch(loadSessionThunk());
+    });
+
     return null;
 }
 
@@ -89,6 +96,7 @@ export default function RootLayout() {
                                 <Stack.Screen name="rejoindre/[token]" options={{headerShown: false}}/>
                                 <Stack.Screen name="presence/[eventId]/[code]" options={{headerShown: false}}/>
                             </Stack>
+                            <OfflineBanner />
                             <StatusBar style="dark"/>
                             <Alert />
                         </ThemeProvider>

@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { useReconnected } from '@/lib/connectivity';
 import { View, Text, FlatList, Pressable, RefreshControl, ActivityIndicator, SafeAreaView, TextInput, Alert, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { limitPerSeries } from '@/lib/myEvents';
@@ -104,6 +105,11 @@ export default function TrouverScreen() {
     dispatch(fetchEventsThunk({}));
     loadNearbyGroups();
     setBlocksVersion((v) => v + 1);
+  });
+
+  useReconnected(() => {
+    dispatch(fetchEventsThunk({}));
+    loadNearbyGroups();
   });
 
   // Recherche automatique dès 3 caractères ou si géolocalisation activée

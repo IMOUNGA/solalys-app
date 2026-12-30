@@ -18,6 +18,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Calendar } from 'react-native-calendars';
 import * as ImagePicker from 'expo-image-picker';
+import { PHOTO_PICKER_OPTIONS } from '@/lib/photoPicker';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useAppDispatch } from '@/hooks/useRedux';
 import { apiService } from '@/services/apiService';
@@ -193,9 +194,8 @@ export default function EditEventScreen() {
   const pickImages = async () => {
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        ...PHOTO_PICKER_OPTIONS,
         allowsMultipleSelection: true,
-        quality: 0.8,
         selectionLimit: MAX_IMAGES - totalImages,
       });
       if (result.canceled || !result.assets) return;

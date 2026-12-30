@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useReconnected } from '@/lib/connectivity';
 import { View, Text, ScrollView, Pressable, RefreshControl, ActivityIndicator, SafeAreaView, Image, Linking, Platform } from 'react-native';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -177,6 +178,7 @@ export default function MyEventsScreen() {
     await Promise.all([dispatch(fetchMyParticipationsThunk()), dispatch(fetchMyEventsThunk())]);
     setRefreshing(false);
   };
+  useReconnected(onRefresh);
 
   const switchTab = (tab: TabType) => {
     setActiveTab(tab);

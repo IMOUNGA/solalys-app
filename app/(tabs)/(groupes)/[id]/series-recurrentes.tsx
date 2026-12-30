@@ -2,13 +2,13 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, FlatList, Pressable, ActivityIndicator, RefreshControl } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { BRAND } from '@/lib/brand';
+import { weeklyRhythm } from '@/lib/rhythm';
 import { GradientHeader } from '@/components/ui/GradientHeader';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useSmartBack } from '@/hooks/useSmartBack';
 import { useSuccessAlert, useErrorAlert, useConfirmAlert } from '@/hooks/useAlert';
 import { apiService } from '@/services/apiService';
 
-const DAY_LABELS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
 
 interface RecurringSeries {
   id: number;
@@ -118,7 +118,7 @@ export default function RecurringSeriesScreen() {
                   </View>
                 </View>
                 <Text className="text-xs text-gray-500 dark:text-gray-400 mb-3">
-                  Chaque {DAY_LABELS[item.dayOfWeek]} à {item.startTime} · {item.city}
+                  {[weeklyRhythm(item.dayOfWeek, item.startTime), item.city].filter(Boolean).join(' · ')}
                 </Text>
                 <View className="flex-row items-center gap-4 pt-3 border-t border-gray-100 dark:border-gray-800">
                   <Pressable onPress={() => handleDelete(item)} disabled={isBusy} className="active:opacity-70">

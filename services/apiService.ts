@@ -1,8 +1,9 @@
 import axios, {AxiosRequestConfig, AxiosResponse} from "axios";
 import {store} from "@/store";
-import {getAccessToken, getRefreshToken, saveTokens, clearTokens} from "@/lib/secureToken";
+import {getAccessToken, getRefreshToken, saveTokens, clearTokens, whenTokensLoaded} from "@/lib/secureToken";
 import {logoutState} from "@/store/slices/authSlice";
 import {API_URL} from "@/lib/env";
+import {reportReachable} from "@/lib/connectivity";
 import type { AttendanceSheet, AttendanceStatus } from '@/types/event';
 import type { AttendanceHistory } from '@/types/group';
 
@@ -68,7 +69,8 @@ const processQueue = (error: any, token: string | null = null) => {
 };
 
 apiInstance.interceptors.request.use(
-    (config) => {
+    async (config) => {
+        await whenTokensLoaded();
         const token = getAccessToken();
         if (token) {
             config.headers.Authorization = `Bearer ${token}`;
@@ -79,9 +81,13 @@ apiInstance.interceptors.request.use(
 )
 
 apiInstance.interceptors.response.use(
-    (response: AxiosResponse) => response,
+    (response: AxiosResponse) => {
+        reportReachable(true);
+        return response;
+    },
     async (error) => {
         const originalRequest = error.config;
+        if (!axios.isCancel(error)) reportReachable(!!error.response);
 
         // Si erreur 401 et qu'on n'a pas encore essayé de refresh
         if (error.response?.status === 401 && !originalRequest._retry) {
@@ -134,11 +140,15 @@ apiInstance.interceptors.response.use(
                 // Réessayer la requête originale
                 return apiInstance(originalRequest);
             } catch (refreshError: any) {
-                // Le refresh a échoué, on déconnecte l'utilisateur
                 processQueue(refreshError, null);
                 isRefreshing = false;
-                await clearTokens();
-                store.dispatch(logoutState());
+                // On ne déconnecte que si le serveur refuse la session. Une
+                // coupure réseau ou une panne passagère la laisse intacte.
+                const status = refreshError?.response?.status;
+                if (status === 401 || status === 403) {
+                    await clearTokens();
+                    store.dispatch(logoutState());
+                }
                 return Promise.reject(refreshError);
             }
         }

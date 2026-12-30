@@ -6,6 +6,7 @@ import { UpgradeRequired } from '@/components/ui/UpgradeRequired';
 import { FormBlock, FieldLabel, inputClass } from '@/components/event/form/FormBlock';
 import { BRAND } from '@/lib/brand';
 import * as ImagePicker from 'expo-image-picker';
+import { PHOTO_PICKER_OPTIONS } from '@/lib/photoPicker';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useAppDispatch } from '@/hooks/useRedux';
 import { apiService } from '@/services/apiService';
@@ -54,9 +55,8 @@ export default function CreateGroupScreen() {
     }
 
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      ...PHOTO_PICKER_OPTIONS,
       allowsMultipleSelection: true,
-      quality: 0.8,
       selectionLimit: MAX_IMAGES - images.length,
     });
 

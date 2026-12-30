@@ -49,7 +49,7 @@ const SLIDES: Slide[] = [
     icon: 'chart.line.uptrend.xyaxis',
     colors: ['#2345C2', '#3A5FE0'],
     title: 'Recommandations & CA',
-    description: 'Recommandez, soyez recommandé, et mesurez ce que votre réseau vous rapporte vraiment — en euros.',
+    description: 'Recommandez, soyez recommandé, et mesurez ce que votre réseau vous rapporte vraiment, en euros.',
   },
 ];
 
