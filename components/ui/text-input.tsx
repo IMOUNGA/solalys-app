@@ -58,8 +58,9 @@ export const TextInput = ({
                     />
                 )}
 
+                {/* Pas de text-base : sur iOS, sa hauteur de ligne coupe le bas des lettres (p, g). */}
                 <RNTextInput
-                    className="flex-1 text-base text-gray-900"
+                    className="flex-1 text-[16px] text-gray-900"
                     placeholder={placeholder}
                     placeholderTextColor="#9ca3af"
                     value={value}

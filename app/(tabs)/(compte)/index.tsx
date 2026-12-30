@@ -78,7 +78,7 @@ const CompteScreen = () => {
     const [refreshing, setRefreshing] = useState(false);
     const [uploadingAvatar, setUploadingAvatar] = useState(false);
     const [totalCA, setTotalCA] = useState(0);
-    const { tier } = useSubscriptionTier();
+    const { tier, hasPro, refresh: refreshTier } = useSubscriptionTier();
     const showSuccess = useSuccessAlert();
     const showError = useErrorAlert();
     const showConfirm = useConfirmAlert();
@@ -88,11 +88,23 @@ const CompteScreen = () => {
         if (isAuthenticated) {
             dispatch(fetchMyGroupsThunk());
             dispatch(fetchMyParticipationsThunk());
-            apiService.referrals.getDashboard(CURRENT_YEAR)
-                .then((res: any) => setTotalCA(res.data?.total || 0))
-                .catch(() => {});
         }
     }, [isAuthenticated, dispatch]);
+
+    // Le suivi du CA est réservé à la formule Pro : l'API le refuse aux comptes gratuits.
+    const loadCA = useCallback(async (allowed: boolean) => {
+        if (!allowed) return setTotalCA(0);
+        try {
+            const res: any = await apiService.referrals.getDashboard(CURRENT_YEAR);
+            setTotalCA(res.data?.total || 0);
+        } catch {
+            // Chiffre secondaire : on garde le dernier connu.
+        }
+    }, []);
+
+    useEffect(() => {
+        loadCA(hasPro);
+    }, [hasPro, loadCA]);
 
     const handleLogout = () => {
         showConfirm(
@@ -120,12 +132,12 @@ const CompteScreen = () => {
                 dispatch(refreshUserThunk()).unwrap(),
                 dispatch(fetchMyGroupsThunk()).unwrap(),
                 dispatch(fetchMyParticipationsThunk()).unwrap(),
-                apiService.referrals.getDashboard(CURRENT_YEAR).then((res: any) => setTotalCA(res.data?.total || 0)).catch(() => {}),
+                refreshTier().then((value) => loadCA(value !== 'gratuit')),
             ]);
         } finally {
             setRefreshing(false);
         }
-    }, [dispatch, isAuthenticated]);
+    }, [dispatch, isAuthenticated, refreshTier, loadCA]);
 
     const pickAvatar = async () => {
         if (!user) return;
