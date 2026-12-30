@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useReconnected } from '@/lib/connectivity';
 import { View, Text, ScrollView, Pressable, RefreshControl, ActivityIndicator, SafeAreaView } from 'react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAppDispatch, useAppSelector } from '@/hooks/useRedux';
 import { fetchMyGroupsThunk } from '@/store/thunks/groupsThunks';
@@ -88,12 +88,15 @@ export default function GroupesScreen() {
       .then((res) => setPendingInvitations(res.data?.length || 0))
       .catch(() => {});
 
-  useEffect(() => {
-    if (user && authStatus === 'authenticated') {
-      dispatch(fetchMyGroupsThunk());
-      loadInvitations();
-    }
-  }, [dispatch, user, authStatus]);
+  // À chaque retour sur l'écran : une invitation vient peut-être d'être acceptée.
+  useFocusEffect(
+    useCallback(() => {
+      if (user && authStatus === 'authenticated') {
+        dispatch(fetchMyGroupsThunk());
+        loadInvitations();
+      }
+    }, [dispatch, user, authStatus]),
+  );
 
   const onRefresh = async () => {
     if (!user || authStatus !== 'authenticated') return;

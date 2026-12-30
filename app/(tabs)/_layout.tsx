@@ -9,17 +9,27 @@ import {useColorScheme} from '@/hooks/use-color-scheme';
 
 // Retaper sur l'onglet déjà actif ramène à l'écran principal de la section
 // (pop-to-top de sa pile interne) plutôt que de rester sur l'écran où on a
-// navigué. Appliqué à chaque onglet via `listeners` ci-dessous.
+// navigué. Une section ouverte par un lien direct (notification, carte d'un
+// groupe) n'a pas son écran principal derrière : on l'y remet, sinon il
+// devient inaccessible. Appliqué à chaque onglet via `listeners` ci-dessous.
 const resetOnPress = ({navigation, route}: any) => ({
     tabPress: (e: any) => {
         const state = navigation.getState();
         const tabRoute = state.routes.find((r: any) => r.name === route.name);
         const isFocused = state.routes[state.index]?.key === tabRoute?.key;
-        if (isFocused && tabRoute?.state && tabRoute.state.index > 0) {
+        if (!isFocused || !tabRoute) return;
+        const stack = tabRoute.state;
+        // Tant que la section n'a qu'un écran, sa pile n'est pas remontée ici :
+        // l'écran ouvert se lit dans les paramètres de l'onglet.
+        const firstScreen = stack ? stack.routes[0]?.name : tabRoute.params?.screen ?? 'index';
+        if (firstScreen !== 'index') {
+            e.preventDefault();
+            navigation.navigate(route.name, {state: {routes: [{name: 'index'}]}});
+        } else if (stack && stack.index > 0) {
             e.preventDefault();
             navigation.dispatch({
                 ...StackActions.popToTop(),
-                target: tabRoute.state.key,
+                target: stack.key,
             });
         }
     },

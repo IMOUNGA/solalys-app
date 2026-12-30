@@ -20,29 +20,36 @@ const GROUP_SCREEN: Partial<Record<NotificationTab, string>> = {
  * Résout la destination d'une notification (in-app ou push tapée) vers un
  * écran de l'app — partagé entre le centre de notifications et le
  * listener de tap sur push, pour que les deux ouvrent exactement le même écran.
+ *
+ * `withAnchor` (notification du téléphone) place l'écran principal de l'onglet
+ * derrière : le retour mène à la liste des groupes. Depuis le centre de
+ * notifications, le retour doit ramener à celui-ci.
  */
-export function openNotificationTarget(data: NotificationLinkData) {
+export function openNotificationTarget(
+  data: NotificationLinkData,
+  { withAnchor = false }: { withAnchor?: boolean } = {},
+) {
   const entityId = data.entityId != null ? String(data.entityId) : null;
   if (!entityId) return;
 
   if (data.entityType === 'event') {
-    router.push(`/(tabs)/(trouver)/${entityId}` as any);
+    router.push(`/(tabs)/(trouver)/${entityId}` as any, { withAnchor });
     return;
   }
 
   if (data.entityType === 'guest_group') {
     const tab = data.tab === 'follow-up' ? 'follow-up' : 'upcoming';
-    router.push(`/(tabs)/(groupes)/${entityId}/invites?tab=${tab}` as any);
+    router.push(`/(tabs)/(groupes)/${entityId}/invites?tab=${tab}` as any, { withAnchor });
     return;
   }
 
   if (data.entityType === 'group') {
     const screen = (data.tab && GROUP_SCREEN[data.tab]) ?? '';
-    router.push(`/(tabs)/(groupes)/${entityId}${screen}` as any);
+    router.push(`/(tabs)/(groupes)/${entityId}${screen}` as any, { withAnchor });
     return;
   }
 
   if (data.entityType === 'invitation') {
-    router.push('/(tabs)/(groupes)/invitations' as any);
+    router.push('/(tabs)/(groupes)/invitations' as any, { withAnchor });
   }
 }

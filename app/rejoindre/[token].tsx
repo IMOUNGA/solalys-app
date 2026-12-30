@@ -39,7 +39,7 @@ export default function JoinGroupScreen() {
 
   const goToGroup = (groupId: number) => {
     clearPostAuthRedirect();
-    router.replace(`/(tabs)/(groupes)/${groupId}` as any);
+    router.replace(`/(tabs)/(groupes)/${groupId}` as any, { withAnchor: true });
   };
 
   const handleJoin = async () => {

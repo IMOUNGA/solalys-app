@@ -47,7 +47,7 @@ export default function CheckInScreen() {
       });
   }, [eventId, code, user, authStatus]);
 
-  const goToEvent = () => router.replace(`/(tabs)/(trouver)/${eventId}` as any);
+  const goToEvent = () => router.replace(`/(tabs)/(trouver)/${eventId}` as any, { withAnchor: true });
 
   // Même univers que l'écran du QR code : dégradé bleu, carte blanche au centre.
   return (

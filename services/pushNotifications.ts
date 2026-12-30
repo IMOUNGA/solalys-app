@@ -68,7 +68,7 @@ export async function registerForPushNotifications(): Promise<void> {
 export function addNotificationTapListener(): () => void {
     const subscription = Notifications.addNotificationResponseReceivedListener((response) => {
         const data = response.notification.request.content.data as NotificationLinkData | undefined;
-        if (data) openNotificationTarget(data);
+        if (data) openNotificationTarget(data, { withAnchor: true });
     });
 
     // App lancée en touchant une notification (elle était fermée) : le
@@ -76,7 +76,7 @@ export function addNotificationTapListener(): () => void {
     Notifications.getLastNotificationResponseAsync()
         .then((response) => {
             const data = response?.notification.request.content.data as NotificationLinkData | undefined;
-            if (data) setTimeout(() => openNotificationTarget(data), 500);
+            if (data) setTimeout(() => openNotificationTarget(data, { withAnchor: true }), 500);
         })
         .catch(() => {});
 

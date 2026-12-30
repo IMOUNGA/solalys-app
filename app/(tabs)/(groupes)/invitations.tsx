@@ -4,6 +4,8 @@ import { router } from 'expo-router';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { GradientHeader } from '@/components/ui/GradientHeader';
 import { GroupBadge } from '@/components/group/GroupCover';
+import { useAppDispatch } from '@/hooks/useRedux';
+import { fetchMyGroupsThunk } from '@/store/thunks/groupsThunks';
 import { useSuccessAlert, useErrorAlert } from '@/hooks/useAlert';
 import { ReportButton } from '@/components/moderation/ReportButton';
 import { useBlocksChanged } from '@/hooks/useBlocksChanged';
@@ -55,6 +57,7 @@ export default function InvitationsScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [processingId, setProcessingId] = useState<number | null>(null);
+  const dispatch = useAppDispatch();
   const showSuccess = useSuccessAlert();
   const showError = useErrorAlert();
 
@@ -89,6 +92,8 @@ export default function InvitationsScreen() {
       await apiService.invitations.accept(invitation.id);
       showSuccess(`Vous avez rejoint ${invitation.group.name} !`);
       setInvitations((prev) => prev.filter((i) => i.id !== invitation.id));
+      dispatch(fetchMyGroupsThunk());
+      router.replace(`/(tabs)/(groupes)/${invitation.group.id}` as any);
     } catch (error: any) {
       showError(error?.response?.data?.message || "Impossible d'accepter cette invitation");
     } finally {
