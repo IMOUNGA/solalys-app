@@ -57,6 +57,17 @@ const apiInstance = axios.create({
 let isRefreshing = false;
 let failedQueue: any[] = [];
 
+/**
+ * Rejoue une lecture en visiteur quand la session vient d'être refusée : les
+ * réunions et les groupes sont publics, ils ne doivent pas disparaître de
+ * l'écran. Une page privée répond 401, comme avant.
+ */
+const retryAsVisitor = (request: any, error: any) => {
+    if (request.method?.toLowerCase() !== 'get') return Promise.reject(error);
+    delete request.headers.Authorization;
+    return apiInstance(request);
+};
+
 const processQueue = (error: any, token: string | null = null) => {
     failedQueue.forEach(prom => {
         if (error) {
@@ -97,10 +108,14 @@ apiInstance.interceptors.response.use(
                 return new Promise((resolve, reject) => {
                     failedQueue.push({ resolve, reject });
                 }).then(token => {
+                    originalRequest._retry = true;
                     originalRequest.headers.Authorization = `Bearer ${token}`;
                     return apiInstance(originalRequest);
-                }).catch(err => {
-                    return Promise.reject(err);
+                }, (refreshError) => {
+                    originalRequest._retry = true;
+                    return getRefreshToken()
+                        ? Promise.reject(refreshError)
+                        : retryAsVisitor(originalRequest, refreshError);
                 });
             }
 
@@ -140,8 +155,6 @@ apiInstance.interceptors.response.use(
                 // Réessayer la requête originale
                 return apiInstance(originalRequest);
             } catch (refreshError: any) {
-                processQueue(refreshError, null);
-                isRefreshing = false;
                 // On ne déconnecte que si le serveur refuse la session. Une
                 // coupure réseau ou une panne passagère la laisse intacte.
                 const status = refreshError?.response?.status;
@@ -149,7 +162,13 @@ apiInstance.interceptors.response.use(
                     await clearTokens();
                     store.dispatch(logoutState());
                 }
-                return Promise.reject(refreshError);
+                // Après l'effacement de la session : les requêtes en attente
+                // savent ainsi si elles peuvent être rejouées en visiteur.
+                processQueue(refreshError, null);
+                isRefreshing = false;
+                return getRefreshToken()
+                    ? Promise.reject(refreshError)
+                    : retryAsVisitor(originalRequest, refreshError);
             }
         }
 

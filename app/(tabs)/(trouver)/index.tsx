@@ -40,9 +40,10 @@ export default function TrouverScreen() {
   const [thisWeek, setThisWeek] = useState(false);
   const [nearbyGroups, setNearbyGroups] = useState<DiscoverGroup[]>([]);
 
+  // Rechargé quand on se connecte ou se déconnecte : la liste en dépend.
   useEffect(() => {
     dispatch(fetchEventsThunk({}));
-  }, []);
+  }, [dispatch, user?.id]);
 
   // Récupérer la position de l'utilisateur au chargement (silencieusement si autorisé)
   useEffect(() => {
@@ -319,6 +320,7 @@ export default function TrouverScreen() {
       .filter((e: any) => !thisWeek || new Date(e.hours).getTime() <= Date.now() + WEEK_MS)
       .sort((a: any, b: any) => new Date(a.hours).getTime() - new Date(b.hours).getTime()),
   );
+  const loadFailed = status === 'failed' && !hasSearched;
   const isTextSearch = debouncedQuery.trim().length >= 3;
 
   if (status === 'loading' && events.length === 0) {
@@ -482,14 +484,24 @@ export default function TrouverScreen() {
                 <IconSymbol name="calendar.badge.exclamationmark" size={48} color="#9CA3AF" />
               </View>
               <Text className="text-gray-900 font-semibold text-lg mb-2">
-                Aucun événement trouvé
+                {loadFailed ? 'Chargement impossible' : 'Aucun événement trouvé'}
               </Text>
               <Text className="text-gray-500 text-center px-8">
-                {hasSearched
+                {loadFailed
+                  ? 'Vérifiez votre connexion, puis réessayez.'
+                  : hasSearched
                   ? 'Aucun événement ne correspond à votre recherche'
                   : 'Il n\'y a pas d\'événements disponibles pour le moment'
                 }
               </Text>
+              {loadFailed && (
+                <Pressable
+                  className="bg-brand-600 rounded-full px-6 py-3 mt-5 active:opacity-80"
+                  onPress={onRefresh}
+                >
+                  <Text className="text-white font-semibold">Réessayer</Text>
+                </Pressable>
+              )}
             </View>
           }
         />
