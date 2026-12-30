@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, FlatList, Pressable, ActivityIndicator, RefreshControl, TextInput as RNTextInput } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { BRAND } from '@/lib/brand';
-import { AMOUNT_ERROR, formatMoney, parseAmount } from '@/lib/amount';
+import { AMOUNT_ERROR, amountInputOnly, formatMoney, parseAmount } from '@/lib/amount';
 import { GradientHeader, HeaderPlus, HeaderTabs } from '@/components/ui/GradientHeader';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Avatar } from '@/components/Avatar';
@@ -203,7 +203,7 @@ export default function ReferralsScreen() {
                 placeholderTextColor="#9ca3af"
                 keyboardType="decimal-pad"
                 value={amountInput}
-                onChangeText={setAmountInput}
+                onChangeText={(text) => setAmountInput(amountInputOnly(text))}
                 autoFocus
               />
             </View>

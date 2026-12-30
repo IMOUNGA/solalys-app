@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, KeyboardAvoidingView, Platform, ScrollView, TextInput as RNTextInput, FlatList } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { BRAND } from '@/lib/brand';
-import { AMOUNT_ERROR, parseAmount } from '@/lib/amount';
+import { AMOUNT_ERROR, amountInputOnly, parseAmount } from '@/lib/amount';
 import { GradientHeader } from '@/components/ui/GradientHeader';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Avatar } from '@/components/Avatar';
@@ -72,7 +72,7 @@ export default function CreateRevenueScreen() {
                 placeholderTextColor="#9ca3af"
                 keyboardType="decimal-pad"
                 value={amount}
-                onChangeText={setAmount}
+                onChangeText={(text) => setAmount(amountInputOnly(text))}
               />
             </View>
           </View>

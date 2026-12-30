@@ -331,6 +331,7 @@ export const apiService = {
         logRevenue: (groupId: number, data: { amount: number; description: string; fromUserId?: number }) =>
             apiInstance.post(`/groups/${groupId}/revenue`, data),
         getForGroup: (groupId: number) => apiInstance.get(`/groups/${groupId}/referrals`),
+        getPending: () => apiInstance.get<{ groupId: number; count: number }[]>('/referrals/me/pending'),
         updateStatus: (id: number, data: { status: string; amount?: number }) =>
             apiInstance.post(`/referrals/${id}/status`, data),
         getDashboard: (year?: number) => apiInstance.get(`/revenue/dashboard${year ? `?year=${year}` : ''}`),

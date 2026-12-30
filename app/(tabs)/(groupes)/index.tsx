@@ -8,6 +8,7 @@ import { fetchMyGroupsThunk } from '@/store/thunks/groupsThunks';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Avatar } from '@/components/Avatar';
 import { GroupCover } from '@/components/group/GroupCover';
+import { usePendingReferrals } from '@/hooks/usePendingReferrals';
 import { apiService } from '@/services/apiService';
 import { BRAND } from '@/lib/brand';
 import { weeklyRhythm } from '@/lib/rhythm';
@@ -16,7 +17,7 @@ import type { Group } from '@/types/group';
 
 const FACES = 3;
 
-function GroupCard({ group, isCreator }: { group: Group; isCreator: boolean }) {
+function GroupCard({ group, isCreator, todo }: { group: Group; isCreator: boolean; todo: number }) {
   const members = group.groupMemberships ?? [];
   const count = group.memberCount ?? members.length;
   const meeting = group.meetings?.[0];
@@ -34,6 +35,11 @@ function GroupCard({ group, isCreator }: { group: Group; isCreator: boolean }) {
         {isCreator && (
           <View className="absolute left-3 top-3 rounded-full px-2.5 py-1" style={{ backgroundColor: 'rgba(0,0,0,0.35)' }}>
             <Text className="text-xs font-semibold text-white">{"Vous l'avez créé"}</Text>
+          </View>
+        )}
+        {todo > 0 && (
+          <View className="absolute right-3 top-3 rounded-full px-2.5 py-1 bg-red-500">
+            <Text className="text-xs font-semibold text-white">{`${todo} reco${todo > 1 ? 's' : ''} à traiter`}</Text>
           </View>
         )}
       </View>
@@ -80,6 +86,7 @@ export default function GroupesScreen() {
   const { myGroups, status } = useAppSelector((state) => state.groups);
   const { user, status: authStatus } = useAppSelector((state) => state.auth);
   const [refreshing, setRefreshing] = useState(false);
+  const pendingReferrals = usePendingReferrals();
   const [pendingInvitations, setPendingInvitations] = useState(0);
 
   const loadInvitations = () =>
@@ -203,7 +210,7 @@ export default function GroupesScreen() {
               </Pressable>
             </View>
           ) : (
-            groups.map((g) => <GroupCard key={g.id} group={g} isCreator={g.groupcreator === user.id} />)
+            groups.map((g) => <GroupCard key={g.id} group={g} isCreator={g.groupcreator === user.id} todo={pendingReferrals[g.id] ?? 0} />)
           )}
         </ScrollView>
       )}

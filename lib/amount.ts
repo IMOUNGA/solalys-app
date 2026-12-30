@@ -10,6 +10,9 @@ export function parseAmount(input: string): number | null {
   return amount > 0 ? amount : null;
 }
 
+/** Pendant la saisie : seuls les chiffres et le séparateur décimal passent. */
+export const amountInputOnly = (text: string) => text.replace(/[^\d.,]/g, '');
+
 export const AMOUNT_ERROR = 'Merci de saisir un montant valide, par exemple 1500 ou 1500,50';
 
 /** « 1 500 € » pour un montant rond, « 1 500,50 € » sinon. */

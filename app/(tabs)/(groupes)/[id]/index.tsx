@@ -16,6 +16,7 @@ import { FormBlock } from '@/components/event/form/FormBlock';
 import { ReportButton } from '@/components/moderation/ReportButton';
 import { useBlocksChanged } from '@/hooks/useBlocksChanged';
 import { useSmartBack } from '@/hooks/useSmartBack';
+import { usePendingReferrals } from '@/hooks/usePendingReferrals';
 import { BRAND } from '@/lib/brand';
 import { weeklyRhythm } from '@/lib/rhythm';
 import { relativeDay, shortDateTime } from '@/lib/myEvents';
@@ -30,7 +31,7 @@ function longDateTime(iso: string): string {
   return `${day.charAt(0).toUpperCase()}${day.slice(1)}, ${d.getHours()}h${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
-type Tool = { key: string; label: string; icon: string; path: string; show: boolean };
+type Tool = { key: string; label: string; icon: string; path: string; show: boolean; todo?: number };
 
 export default function GroupDetailScreen() {
   const { id } = useLocalSearchParams();
@@ -53,6 +54,7 @@ export default function GroupDetailScreen() {
   }, [id]);
 
   const goBack = useSmartBack();
+  const pendingReferrals = usePendingReferrals()[Number(id)] ?? 0;
   // Créateur bloqué depuis cette fiche : on la quitte.
   useBlocksChanged((blocked) => {
     if (blocked?.type === 'group' && blocked.id === Number(id)) goBack();
@@ -150,7 +152,7 @@ export default function GroupDetailScreen() {
 
   // Outils de tous les jours : grille. Outils pour faire grandir le groupe : liste.
   const weeklyTools: Tool[] = [
-    { key: 'referrals', label: 'Recos et CA', icon: 'chart.line.uptrend.xyaxis', path: 'referrals', show: canInvite },
+    { key: 'referrals', label: 'Recos et CA', icon: 'chart.line.uptrend.xyaxis', path: 'referrals', show: canInvite, todo: pendingReferrals },
     { key: 'ask', label: 'Ma demande', icon: 'bubble.left.and.bubble.right.fill', path: 'ask-hebdomadaire', show: canInvite },
     { key: 'opps', label: 'Opportunités', icon: 'lightbulb.fill', path: 'opportunites', show: canInvite },
     { key: 'presence', label: 'Présence', icon: 'checkmark.circle.fill', path: 'presence', show: isMember },
@@ -294,9 +296,18 @@ export default function GroupDetailScreen() {
                   onPress={() => go(tool.path)}
                   style={{ width: '25%', paddingHorizontal: 4 }}
                   className="items-center active:opacity-60"
+                  accessibilityLabel={tool.todo ? `${tool.label}, ${tool.todo} à traiter` : tool.label}
                 >
                   <View style={{ backgroundColor: BRAND.blueSoft, height: 50 }} className="w-full rounded-2xl items-center justify-center">
                     <IconSymbol name={tool.icon as any} size={22} color={BRAND.blue} />
+                    {!!tool.todo && (
+                      <View
+                        className="absolute rounded-full items-center justify-center border-2 border-white bg-red-500"
+                        style={{ top: -6, right: -4, minWidth: 22, height: 22, paddingHorizontal: 4 }}
+                      >
+                        <Text className="text-white text-[10px] font-bold">{tool.todo > 9 ? '9+' : tool.todo}</Text>
+                      </View>
+                    )}
                   </View>
                   <Text className="text-[11px] text-gray-700 mt-1.5 text-center" numberOfLines={1}>
                     {tool.label}
