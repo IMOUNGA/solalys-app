@@ -1,10 +1,20 @@
 import { router } from 'expo-router';
+import type { NotificationEntity, NotificationTab } from '@/types/notification';
 
 export interface NotificationLinkData {
-  entityType?: 'event' | 'guest_group' | null;
+  entityType?: NotificationEntity | null;
   entityId?: number | string | null;
-  tab?: 'upcoming' | 'follow-up' | null;
+  tab?: NotificationTab | null;
 }
+
+/** Écran d'un groupe visé par la notification (l'accueil du groupe par défaut). */
+const GROUP_SCREEN: Partial<Record<NotificationTab, string>> = {
+  referrals: '/referrals',
+  'referrals-given': '/referrals?tab=given',
+  opportunities: '/opportunites',
+  directory: '/annuaire',
+  attendance: '/presence',
+};
 
 /**
  * Résout la destination d'une notification (in-app ou push tapée) vers un
@@ -23,5 +33,16 @@ export function openNotificationTarget(data: NotificationLinkData) {
   if (data.entityType === 'guest_group') {
     const tab = data.tab === 'follow-up' ? 'follow-up' : 'upcoming';
     router.push(`/(tabs)/(groupes)/${entityId}/invites?tab=${tab}` as any);
+    return;
+  }
+
+  if (data.entityType === 'group') {
+    const screen = (data.tab && GROUP_SCREEN[data.tab]) ?? '';
+    router.push(`/(tabs)/(groupes)/${entityId}${screen}` as any);
+    return;
+  }
+
+  if (data.entityType === 'invitation') {
+    router.push('/(tabs)/(groupes)/invitations' as any);
   }
 }

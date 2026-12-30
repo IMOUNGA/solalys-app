@@ -4,21 +4,22 @@ import { router } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { apiService } from '@/services/apiService';
+import { useNotificationsArrived } from '@/hooks/useNotificationsArrived';
 import { useAppSelector } from '@/hooks/useRedux';
 
 export function NotificationBell({ color = '#fff' }: { color?: string }) {
   const [unreadCount, setUnreadCount] = useState(0);
   const { user } = useAppSelector((state) => state.auth);
 
-  useFocusEffect(
-    useCallback(() => {
-      if (!user) return;
-      apiService.notifications
-        .getUnreadCount()
-        .then((res) => setUnreadCount(res.data ?? 0))
-        .catch(() => {});
-    }, [user]),
-  );
+  const refresh = useCallback(() => {
+    if (!user) return;
+    apiService.notifications
+      .getUnreadCount()
+      .then((res) => setUnreadCount(res.data ?? 0))
+      .catch(() => {});
+  }, [user]);
+  useFocusEffect(refresh);
+  useNotificationsArrived(refresh);
 
   if (!user) return null;
 

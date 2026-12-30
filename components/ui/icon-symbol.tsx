@@ -54,6 +54,8 @@ const MAPPING = {
   'person.crop.circle.fill': 'account-circle',
   'ellipsis': 'more-horiz',
   'flag': 'outlined-flag',
+  'bell': 'notifications-none',
+  'person.crop.circle.badge.plus': 'person-add-alt',
   'nosign': 'block',
   'chevron.up': 'expand-less',
   'chevron.down': 'expand-more',

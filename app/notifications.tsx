@@ -9,13 +9,44 @@ import { useConfirmAlert } from '@/hooks/useAlert';
 import { apiService } from '@/services/apiService';
 import { AppNotification } from '@/types/notification';
 import { openNotificationTarget } from '@/lib/notificationLink';
+import { useNotificationsArrived } from '@/hooks/useNotificationsArrived';
 
+const BLUE = '#2345C2';
+const GOLD = '#E39B12';
+const GRAY = '#6B7280';
 const TYPE_ICON: Record<AppNotification['type'], { name: any; color: string }> = {
-  event_reminder: { name: 'calendar', color: '#2345C2' },
-  guest_visit_reminder: { name: 'person.crop.circle.badge.plus', color: '#2345C2' },
-  guest_followup_reminder: { name: 'hourglass', color: '#E39B12' },
-  guest_request_validated: { name: 'checkmark.circle.fill', color: '#2345C2' },
-  guest_request_rejected: { name: 'xmark.circle.fill', color: '#9CA3AF' },
+  event_reminder: { name: 'calendar', color: BLUE },
+  event_new: { name: 'calendar', color: BLUE },
+  event_updated: { name: 'calendar', color: GOLD },
+  event_cancelled: { name: 'xmark.circle.fill', color: GRAY },
+  event_joined: { name: 'checkmark.circle.fill', color: BLUE },
+  event_left: { name: 'xmark.circle.fill', color: GRAY },
+  series_new: { name: 'repeat', color: BLUE },
+  series_stopped: { name: 'repeat', color: GRAY },
+  guest_visit_reminder: { name: 'person.crop.circle.badge.plus', color: BLUE },
+  guest_arrived: { name: 'checkmark.circle.fill', color: BLUE },
+  guest_followup_reminder: { name: 'hourglass', color: GOLD },
+  guest_request_new: { name: 'person.crop.circle.badge.plus', color: GOLD },
+  guest_request_validated: { name: 'checkmark.circle.fill', color: BLUE },
+  guest_request_rejected: { name: 'xmark.circle.fill', color: GRAY },
+  referral_received: { name: 'star.fill', color: GOLD },
+  referral_accepted: { name: 'checkmark.circle.fill', color: BLUE },
+  referral_declined: { name: 'xmark.circle.fill', color: GRAY },
+  referral_converted: { name: 'chart.line.uptrend.xyaxis', color: GOLD },
+  revenue_credited: { name: 'chart.line.uptrend.xyaxis', color: GOLD },
+  opportunity_new: { name: 'sparkles', color: GOLD },
+  opportunity_interest: { name: 'sparkles', color: BLUE },
+  invitation_received: { name: 'envelope.fill', color: GOLD },
+  member_joined: { name: 'person.3.fill', color: BLUE },
+  member_left: { name: 'person.3.fill', color: GRAY },
+  member_removed: { name: 'person.3.fill', color: GRAY },
+  role_assigned: { name: 'lock.shield', color: BLUE },
+  presidency_received: { name: 'lock.shield', color: GOLD },
+  group_deleted: { name: 'trash', color: GRAY },
+  group_inherited: { name: 'lock.shield', color: GOLD },
+  absence_excused: { name: 'clock', color: GOLD },
+  absence_alert: { name: 'exclamationmark.triangle.fill', color: GOLD },
+  content_removed: { name: 'flag', color: GRAY },
 };
 
 const formatDate = (dateString: string) => {
@@ -54,6 +85,9 @@ export default function NotificationsScreen() {
       setLoading(false);
     })();
   }, [load]);
+
+  // Arrivées pendant que l'écran est ouvert, ou au retour dans l'app.
+  useNotificationsArrived(load);
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -256,7 +290,7 @@ export default function NotificationsScreen() {
                 Aucune notification
               </Text>
               <Text className="text-gray-500 dark:text-gray-400 text-center">
-                Les rappels de réunion et les mises à jour sur vos invités apparaîtront ici
+                Réunions, invitations, recommandations, opportunités : tout ce qui vous concerne apparaîtra ici
               </Text>
             </View>
           }

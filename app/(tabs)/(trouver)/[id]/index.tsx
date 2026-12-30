@@ -5,6 +5,7 @@ import { formatTime } from '@/lib/attendance';
 import * as Location from 'expo-location';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAppDispatch, useAppSelector } from '@/hooks/useRedux';
+import { isGone } from '@/lib/loadError';
 import { fetchEventByIdThunk, joinEventThunk, leaveEventThunk } from '@/store/thunks/eventsThunks';
 import type { Event } from '@/types/event';
 import { weeklyRhythm } from '@/lib/rhythm';
@@ -58,14 +59,19 @@ export default function EventDetailScreen() {
   });
   const [isStoppingRecurrence, setIsStoppingRecurrence] = useState(false);
 
-  // À chaque retour sur l'écran : recharger si le store contient un autre événement.
+  const [gone, setGone] = useState(false);
+  const loadEvent = useCallback(async () => {
+    if (isNaN(eventId)) return;
+    const result = await dispatch(fetchEventByIdThunk(eventId));
+    setGone(fetchEventByIdThunk.rejected.match(result) && isGone(result.error));
+  }, [dispatch, eventId]);
+
+  // À chaque retour sur l'écran : recharger, la date ou le lieu ont pu changer.
   // (Pas d'effacement au démontage : il vidait l'événement d'un autre écran resté ouvert.)
   useFocusEffect(
     useCallback(() => {
-      if (!isNaN(eventId) && storedEvent?.id !== eventId) {
-        dispatch(fetchEventByIdThunk(eventId));
-      }
-    }, [dispatch, eventId, storedEvent?.id]),
+      loadEvent();
+    }, [loadEvent]),
   );
 
   useEffect(() => {
@@ -145,24 +151,28 @@ export default function EventDetailScreen() {
     );
   };
 
-  if (!currentEvent) {
+  if (!currentEvent || gone) {
     return (
       <SafeAreaView style={{ flex: 1 }} className="bg-white dark:bg-gray-950">
         <View className="flex-1 items-center justify-center px-8">
-          {status === 'failed' ? (
+          {gone || status === 'failed' ? (
             <>
               <IconSymbol name="exclamationmark.triangle.fill" size={40} color="#F59E0B" />
               <Text className="text-gray-900 dark:text-white font-semibold text-lg mt-4 text-center">
-                {'Impossible de charger cet événement'}
+                {gone ? 'Cet événement n’existe plus' : 'Impossible de charger cet événement'}
               </Text>
-              <Pressable
-                onPress={() => dispatch(fetchEventByIdThunk(eventId))}
-                style={{ backgroundColor: BRAND.blue }}
-                className="mt-5 px-6 py-3 rounded-xl active:opacity-80"
-              >
-                <Text className="text-white font-semibold">Réessayer</Text>
-              </Pressable>
-              <Pressable onPress={() => router.back()} className="mt-3 py-2 active:opacity-60">
+              {gone ? (
+                <Text className="text-gray-500 mt-2 text-center">Il a été annulé ou supprimé.</Text>
+              ) : (
+                <Pressable
+                  onPress={loadEvent}
+                  style={{ backgroundColor: BRAND.blue }}
+                  className="mt-5 px-6 py-3 rounded-xl active:opacity-80"
+                >
+                  <Text className="text-white font-semibold">Réessayer</Text>
+                </Pressable>
+              )}
+              <Pressable onPress={goBack} className="mt-3 py-2 active:opacity-60">
                 <Text className="text-gray-500 dark:text-gray-400">Retour</Text>
               </Pressable>
             </>

@@ -3,7 +3,7 @@ import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
 import { apiService } from './apiService';
-import { openNotificationTarget } from '@/lib/notificationLink';
+import { openNotificationTarget, type NotificationLinkData } from '@/lib/notificationLink';
 
 Notifications.setNotificationHandler({
     handleNotification: async () => ({
@@ -65,11 +65,9 @@ export async function registerForPushNotifications(): Promise<void> {
  * centre de notifications in-app, via le payload `data` envoyé par l'API.
  * À appeler une fois au démarrage de l'app.
  */
-type PushData = { entityType?: 'event' | 'guest_group'; entityId?: number | string; tab?: 'upcoming' | 'follow-up' };
-
 export function addNotificationTapListener(): () => void {
     const subscription = Notifications.addNotificationResponseReceivedListener((response) => {
-        const data = response.notification.request.content.data as PushData | undefined;
+        const data = response.notification.request.content.data as NotificationLinkData | undefined;
         if (data) openNotificationTarget(data);
     });
 
@@ -77,7 +75,7 @@ export function addNotificationTapListener(): () => void {
     // listener ci-dessus n'a pas encore été branché, on rejoue la dernière.
     Notifications.getLastNotificationResponseAsync()
         .then((response) => {
-            const data = response?.notification.request.content.data as PushData | undefined;
+            const data = response?.notification.request.content.data as NotificationLinkData | undefined;
             if (data) setTimeout(() => openNotificationTarget(data), 500);
         })
         .catch(() => {});

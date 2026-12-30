@@ -3,6 +3,7 @@ import { View, Text, ScrollView, Pressable, ActivityIndicator, SafeAreaView, Ima
 import { router, useLocalSearchParams } from 'expo-router';
 import { setPostAuthRedirect } from '@/lib/postAuthRedirect';
 import { useAppDispatch, useAppSelector } from '@/hooks/useRedux';
+import { isGone } from '@/lib/loadError';
 import { fetchGroupByIdThunk, leaveGroupThunk } from '@/store/thunks/groupsThunks';
 import { clearCurrentGroup } from '@/store/slices/groupsSlice';
 import { IconSymbol } from '@/components/ui/icon-symbol';
@@ -34,7 +35,7 @@ type Tool = { key: string; label: string; icon: string; path: string; show: bool
 export default function GroupDetailScreen() {
   const { id } = useLocalSearchParams();
   const dispatch = useAppDispatch();
-  const { currentGroup, status } = useAppSelector((state) => state.groups);
+  const { currentGroup, status, error: loadError } = useAppSelector((state) => state.groups);
   const { user } = useAppSelector((state) => state.auth);
   const [isMember, setIsMember] = useState(false);
   const [isLeaving, setIsLeaving] = useState(false);
@@ -95,13 +96,17 @@ export default function GroupDetailScreen() {
         </View>
         <View className="flex-1 items-center justify-center px-8">
           <IconSymbol name="exclamationmark.triangle.fill" size={40} color="#EF4444" />
-          <Text className="text-gray-900 font-semibold text-lg mt-4 mb-1 text-center">Impossible de charger ce groupe</Text>
-          <Pressable
-            onPress={() => dispatch(fetchGroupByIdThunk(Number(id)))}
-            className="mt-4 px-6 py-3 rounded-xl bg-brand active:opacity-80"
-          >
-            <Text className="text-white font-semibold">Réessayer</Text>
-          </Pressable>
+          <Text className="text-gray-900 font-semibold text-lg mt-4 mb-1 text-center">
+            {isGone(loadError) ? 'Ce groupe n’existe plus' : 'Impossible de charger ce groupe'}
+          </Text>
+          {!isGone(loadError) && (
+            <Pressable
+              onPress={() => dispatch(fetchGroupByIdThunk(Number(id)))}
+              className="mt-4 px-6 py-3 rounded-xl bg-brand active:opacity-80"
+            >
+              <Text className="text-white font-semibold">Réessayer</Text>
+            </Pressable>
+          )}
         </View>
       </SafeAreaView>
     );

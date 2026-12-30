@@ -32,7 +32,7 @@ const formatDate = (dateString: string) =>
   new Date(dateString).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
 
 export default function ReferralsScreen() {
-  const { id } = useLocalSearchParams();
+  const { id, tab } = useLocalSearchParams<{ id: string; tab?: string }>();
   const groupId = Number(id);
   const { showAlert } = useAlert();
   const showError = useErrorAlert();
@@ -41,7 +41,7 @@ export default function ReferralsScreen() {
   const [received, setReceived] = useState<Referral[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [activeTab, setActiveTab] = useState<TabType>('received');
+  const [activeTab, setActiveTab] = useState<TabType>(tab === 'given' ? 'given' : 'received');
   const [convertingId, setConvertingId] = useState<number | null>(null);
   const [amountInput, setAmountInput] = useState('');
   const [busyId, setBusyId] = useState<number | null>(null);
