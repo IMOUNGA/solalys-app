@@ -11,13 +11,14 @@ import {useColorScheme} from '@/hooks/use-color-scheme';
 // (pop-to-top de sa pile interne) plutôt que de rester sur l'écran où on a
 // navigué. Une section ouverte par un lien direct (notification, carte d'un
 // groupe) n'a pas son écran principal derrière : on l'y remet, sinon il
-// devient inaccessible. Appliqué à chaque onglet via `listeners` ci-dessous.
+// devient inaccessible, y compris quand on arrive depuis un autre onglet.
+// Appliqué à chaque onglet via `listeners` ci-dessous.
 const resetOnPress = ({navigation, route}: any) => ({
     tabPress: (e: any) => {
         const state = navigation.getState();
         const tabRoute = state.routes.find((r: any) => r.name === route.name);
         const isFocused = state.routes[state.index]?.key === tabRoute?.key;
-        if (!isFocused || !tabRoute) return;
+        if (!tabRoute) return;
         const stack = tabRoute.state;
         // Tant que la section n'a qu'un écran, sa pile n'est pas remontée ici :
         // l'écran ouvert se lit dans les paramètres de l'onglet.
@@ -25,7 +26,7 @@ const resetOnPress = ({navigation, route}: any) => ({
         if (firstScreen !== 'index') {
             e.preventDefault();
             navigation.navigate(route.name, {state: {routes: [{name: 'index'}]}});
-        } else if (stack && stack.index > 0) {
+        } else if (isFocused && stack && stack.index > 0) {
             e.preventDefault();
             navigation.dispatch({
                 ...StackActions.popToTop(),
@@ -40,6 +41,8 @@ export default function TabLayout() {
 
     return (
         <Tabs
+            // Retour depuis un onglet : l'onglet précédent, pas toujours Découvrir.
+            backBehavior="history"
             screenOptions={{
                 tabBarActiveTintColor: '#2345C2', // Bleu roi (couleur de la marque) pour l'onglet actif
                 tabBarInactiveTintColor: '#8E8E93', // Gris pour les onglets inactifs

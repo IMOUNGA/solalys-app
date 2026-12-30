@@ -14,7 +14,6 @@ import {
   Image,
   Alert,
 } from 'react-native';
-import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Calendar } from 'react-native-calendars';
 import * as ImagePicker from 'expo-image-picker';
@@ -26,6 +25,7 @@ import { apiErrorMessage } from '@/store/thunks/authThunks';
 import { fetchEventsThunk } from '@/store/thunks/eventsThunks';
 import { fetchMyGroupsThunk } from '@/store/thunks/groupsThunks';
 import { useSuccessAlert, useErrorAlert } from '@/hooks/useAlert';
+import { useSmartBack } from '@/hooks/useSmartBack';
 import { useSubscriptionTier } from '@/hooks/useSubscriptionTier';
 import { UpgradeRequired } from '@/components/ui/UpgradeRequired';
 import { FormBlock, FieldLabel, inputClass } from '@/components/event/form/FormBlock';
@@ -47,6 +47,7 @@ const formatDate = (d: Date) =>
 
 export default function CreateEventScreen() {
   const dispatch = useAppDispatch();
+  const goBack = useSmartBack();
   const { myGroups } = useAppSelector((state) => state.groups);
   const showSuccess = useSuccessAlert();
   const showError = useErrorAlert();
@@ -196,7 +197,7 @@ export default function CreateEventScreen() {
       }
 
       await dispatch(fetchEventsThunk({}));
-      router.back();
+      goBack();
     } catch (error: any) {
       showError(apiErrorMessage(error, "Une erreur est survenue lors de la création de l'événement"));
     } finally {
@@ -212,7 +213,7 @@ export default function CreateEventScreen() {
         <SafeAreaView>
           <View className="px-5 pt-3 pb-5">
             <Pressable
-              onPress={() => router.back()}
+              onPress={goBack}
               className="bg-white/20 rounded-full w-9 h-9 items-center justify-center mb-3"
               accessibilityLabel="Fermer"
             >

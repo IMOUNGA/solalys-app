@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, Alert, Platform } from 'react-native';
-import { router } from 'expo-router';
+import { router, useSegments } from 'expo-router';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { apiService } from '@/services/apiService';
 import { useErrorAlert, useSuccessAlert } from '@/hooks/useAlert';
@@ -22,6 +22,13 @@ export function AttendanceCard({ event, onChanged }: Props) {
   const [busy, setBusy] = useState(false);
   const showError = useErrorAlert();
   const showSuccess = useSuccessAlert();
+  const segments = useSegments();
+  // La fiche s'ouvre dans Découvrir ou dans Mes événements ; ces écrans, dans Découvrir.
+  const openScreen = (screen: 'qr' | 'presence') =>
+    router.push({
+      pathname: `/(tabs)/(trouver)/${event.id}/${screen}` as any,
+      params: { returnTo: `/(tabs)/${segments[1]}/${event.id}` },
+    });
 
   // Absent de la réponse : pas membre du groupe (ou événement sans groupe).
   if (!event.groupId || event.myAttendance === undefined) return null;
@@ -96,7 +103,7 @@ export function AttendanceCard({ event, onChanged }: Props) {
       <View className="flex-row flex-wrap gap-2">
         {event.canManageAttendance && (
           <Pressable
-            onPress={() => router.push(`/(tabs)/(trouver)/${event.id}/qr` as any)}
+            onPress={() => openScreen('qr')}
             disabled={!open}
             className={`rounded-xl bg-brand px-4 py-2.5 ${open ? 'active:opacity-80' : 'opacity-40'}`}
           >
@@ -104,7 +111,7 @@ export function AttendanceCard({ event, onChanged }: Props) {
           </Pressable>
         )}
         <Pressable
-          onPress={() => router.push(`/(tabs)/(trouver)/${event.id}/presence` as any)}
+          onPress={() => openScreen('presence')}
           className="rounded-xl border border-gray-200 dark:border-gray-700 px-4 py-2.5 active:opacity-70"
         >
           <Text className="text-sm font-semibold text-gray-900 dark:text-white">Liste de présence</Text>

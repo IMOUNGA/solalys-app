@@ -16,6 +16,8 @@ import type { Event } from '@/types/event';
 type TabType = 'participations' | 'invitations' | 'creations';
 
 const countOf = (e: Event) => e.participantCount ?? e.participants?.length ?? 0;
+const openCreate = () =>
+  router.push({ pathname: '/(tabs)/(trouver)/create' as any, params: { returnTo: '/(tabs)/(events)' } });
 const openEvent = (id: number) => router.push(`/(tabs)/(events)/${id}` as any);
 
 function SectionTitle({ children }: { children: string }) {
@@ -303,7 +305,7 @@ export default function MyEventsScreen() {
             <Text className="text-white text-3xl font-bold">Mes événements</Text>
             {user && (
               <Pressable
-                onPress={() => router.push('/(tabs)/(trouver)/create' as any)}
+                onPress={() => openCreate()}
                 className="w-10 h-10 rounded-full items-center justify-center active:opacity-80"
                 style={{ backgroundColor: BRAND.gold }}
                 accessibilityLabel="Créer un événement"
@@ -377,7 +379,7 @@ export default function MyEventsScreen() {
           : 'Créez un événement ponctuel ou une réunion chaque semaine.'}
       </Text>
       <Pressable
-        onPress={() => router.push((activeTab === 'participations' ? '/(tabs)/(trouver)' : '/(tabs)/(trouver)/create') as any)}
+        onPress={() => (activeTab === 'participations' ? router.push('/(tabs)/(trouver)' as any) : openCreate())}
         className="self-stretch rounded-2xl py-3.5 active:opacity-90"
         style={{ backgroundColor: BRAND.blue }}
       >

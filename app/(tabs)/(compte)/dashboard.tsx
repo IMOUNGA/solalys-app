@@ -84,7 +84,7 @@ export default function DashboardScreen() {
         tab === 'ca'
           ? 'Le suivi du CA nécessite un abonnement Pro ou supérieur.'
           : "La publication d'opportunités nécessite un abonnement Pro ou supérieur.",
-        () => router.push('/(tabs)/(compte)/abonnement' as any),
+        () => router.push('/abonnement' as any),
         'Abonnement requis',
         'Voir les offres',
       );
@@ -271,7 +271,7 @@ export default function DashboardScreen() {
             Le suivi du CA (recommandations conclues, tableau personnel) est inclus dans les formules Pro et Organisateur.
           </Text>
           <Pressable
-            onPress={() => router.push('/(tabs)/(compte)/abonnement' as any)}
+            onPress={() => router.push('/abonnement' as any)}
             className="self-stretch rounded-2xl py-3.5 active:opacity-90"
             style={{ backgroundColor: BRAND.blue }}
           >

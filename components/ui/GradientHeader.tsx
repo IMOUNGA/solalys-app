@@ -1,9 +1,9 @@
 import React from 'react';
 import { View, Text, Pressable, SafeAreaView } from 'react-native';
-import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { BRAND } from '@/lib/brand';
+import { useSmartBack } from '@/hooks/useSmartBack';
 
 /** En-tête en dégradé bleu des sous-pages : retour, titre, sous-titre, action à droite. */
 export function GradientHeader({
@@ -17,20 +17,21 @@ export function GradientHeader({
   title: string;
   /** Icône du bouton de retour (ex. « xmark » pour quitter un mode). */
   backIcon?: 'chevron.left' | 'xmark';
-  /** Retour personnalisé (sinon router.back()). */
+  /** Retour personnalisé (sinon hooks/useSmartBack.ts). */
   onBack?: () => void;
   subtitle?: string;
   right?: React.ReactNode;
   /** Contenu sous le titre (ex. sélecteur d'onglets). */
   children?: React.ReactNode;
 }) {
+  const goBack = useSmartBack();
   return (
     <LinearGradient colors={[BRAND.blue, BRAND.blueLighter]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
       <SafeAreaView>
         <View className="px-5 pt-3 pb-5">
           <View className="flex-row items-center justify-between mb-3">
             <Pressable
-              onPress={onBack ?? (() => router.back())}
+              onPress={onBack ?? goBack}
               className="bg-white/20 rounded-full w-9 h-9 items-center justify-center"
               accessibilityLabel="Retour"
             >

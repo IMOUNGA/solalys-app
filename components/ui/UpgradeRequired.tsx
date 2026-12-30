@@ -14,7 +14,7 @@ export function UpgradeRequired({ message }: { message: string }) {
       <Text className="text-lg font-bold text-gray-900 text-center mb-1">Inclus dans une formule supérieure</Text>
       <Text className="text-sm text-gray-500 text-center mb-5">{message}</Text>
       <Pressable
-        onPress={() => router.push('/(tabs)/(compte)/abonnement' as any)}
+        onPress={() => router.push('/abonnement' as any)}
         className="self-stretch rounded-2xl py-3.5 active:opacity-90"
         style={{ backgroundColor: BRAND.blue }}
       >

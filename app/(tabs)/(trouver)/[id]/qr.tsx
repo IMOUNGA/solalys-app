@@ -6,6 +6,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useKeepAwake } from 'expo-keep-awake';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { QrCode } from '@/components/QrCode';
+import { useSmartBack } from '@/hooks/useSmartBack';
 import { apiService } from '@/services/apiService';
 import { BRAND } from '@/lib/brand';
 import type { AttendanceSheet } from '@/types/event';
@@ -23,6 +24,7 @@ export default function AttendanceQrScreen() {
   useKeepAwake();
   const { id } = useLocalSearchParams();
   const eventId = Number(id);
+  const goBack = useSmartBack();
   const { width } = useWindowDimensions();
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -88,7 +90,7 @@ export default function AttendanceQrScreen() {
       <SafeAreaView style={{ flex: 1 }}>
         <View className="flex-row items-center justify-between px-5 pt-2">
           <Pressable
-            onPress={() => router.back()}
+            onPress={goBack}
             className="bg-white/20 rounded-full w-9 h-9 items-center justify-center"
             accessibilityLabel="Fermer"
           >

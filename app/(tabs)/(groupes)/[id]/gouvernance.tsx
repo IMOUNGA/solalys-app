@@ -334,7 +334,7 @@ export default function GouvernanceScreen() {
 
           {canManage && !hasOrganisateur && (
             <Pressable
-              onPress={() => router.push('/(tabs)/(compte)/abonnement' as any)}
+              onPress={() => router.push('/abonnement' as any)}
               className="active:opacity-70 mb-3 flex-row items-center gap-3 bg-amber-50 dark:bg-amber-950/30 rounded-2xl p-4"
             >
               <View className="bg-brand-50 rounded-full p-2.5">

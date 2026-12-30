@@ -14,7 +14,12 @@ export function GroupDiscoverCard({ group }: { group: DiscoverGroup }) {
   const rhythm = group.meeting ? weeklyRhythm(group.meeting.dayOfWeek, group.meeting.startTime) : null;
   return (
     <Pressable
-      onPress={() => router.push(`/(tabs)/(groupes)/${group.id}` as any)}
+      onPress={() => 
+        router.push({
+          pathname: `/(tabs)/(groupes)/${group.id}` as any,
+          params: { returnTo: '/(tabs)/(trouver)' },
+        })
+      }
       className="bg-white rounded-2xl overflow-hidden active:opacity-80"
       style={{
         width: WIDTH,

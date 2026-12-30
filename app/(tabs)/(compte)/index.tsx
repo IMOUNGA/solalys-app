@@ -301,7 +301,7 @@ const CompteScreen = () => {
                         icon="star.fill"
                         label="Mon abonnement"
                         detail={tier ? TIER_LABEL[tier] : undefined}
-                        onPress={() => router.push('/(tabs)/(compte)/abonnement' as any)}
+                        onPress={() => router.push('/abonnement' as any)}
                     />
                 </MenuGroup>
 
