@@ -21,4 +21,4 @@ export function FieldLabel({ children, right }: { children: React.ReactNode; rig
 }
 
 /** Classes partagées des champs de saisie du formulaire. */
-export const inputClass = 'bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-3 text-base text-gray-900';
+export const inputClass = 'bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-3 text-[16px] text-gray-900';

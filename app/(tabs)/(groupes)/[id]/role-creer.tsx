@@ -118,7 +118,7 @@ export default function CreateGroupRoleScreen() {
           {title === 'autre' && (
             <View className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3.5">
               <RNTextInput
-                className="text-base text-gray-900 dark:text-white"
+                className="text-[16px] text-gray-900 dark:text-white"
                 placeholder="Ex: Ambassadeur régional"
                 placeholderTextColor="#9ca3af"
                 value={customTitle}

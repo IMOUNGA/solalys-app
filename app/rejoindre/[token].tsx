@@ -108,7 +108,7 @@ export default function JoinGroupScreen() {
         </LinearGradient>
       )}
 
-      <View className="flex-1 px-6 pt-6" style={{ marginTop: -20, borderTopLeftRadius: 24, borderTopRightRadius: 24 }}>
+      <View className="flex-1 bg-white px-6 pt-6" style={{ marginTop: -20, borderTopLeftRadius: 24, borderTopRightRadius: 24 }}>
         <Text className="text-sm font-semibold text-brand-600 dark:text-brand-300 mb-1">
           {'Vous êtes invité(e) à rejoindre'}
         </Text>

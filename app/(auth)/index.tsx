@@ -81,22 +81,6 @@ const AuthLandingScreen = () => {
                         </Link>
                     </View>
 
-                    {/* Zone de développement - À retirer en production */}
-                    {__DEV__ && (
-                        <View className="mt-6 pt-6 border-t border-white/20" style={{ width: width - 48, maxWidth: 480 }}>
-                            <Text className="text-xs text-white/60 text-center mb-3">
-                                🔧 DEV MODE
-                            </Text>
-                            <Link href="/(auth)/reset-password" asChild>
-                                <Pressable className="py-2 active:opacity-60">
-                                    <Text className="text-white/80 text-center text-xs underline">
-                                        Tester Reset Password
-                                    </Text>
-                                </Pressable>
-                            </Link>
-                        </View>
-                    )}
-
                     {/* Séparateur */}
                     <View className="flex-row items-center gap-4 mt-6" style={{ width: width - 48, maxWidth: 480 }}>
                         <View className="flex-1 h-[1px] bg-white/30" />

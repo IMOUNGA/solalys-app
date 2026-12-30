@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, Pressable, KeyboardAvoidingView, Platform, ScrollView, TextInput, Modal } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { View, Text, Pressable, KeyboardAvoidingView, Platform, ScrollView, TextInput, Modal, SafeAreaView } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { BRAND } from '@/lib/brand';
 import { GradientHeader } from '@/components/ui/GradientHeader';
@@ -9,6 +8,7 @@ import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useSuccessAlert, useErrorAlert } from '@/hooks/useAlert';
 import { useSmartBack } from '@/hooks/useSmartBack';
 import { apiService } from '@/services/apiService';
+import { localDay } from '@/lib/localDay';
 
 export default function CreateGuestScreen() {
   const { id } = useLocalSearchParams();
@@ -19,15 +19,16 @@ export default function CreateGuestScreen() {
   const [phone, setPhone] = useState('');
   const [metier, setMetier] = useState('');
   const [notes, setNotes] = useState('');
-  const [visitDate, setVisitDate] = useState<Date | null>(null);
+  const [visitDate, setVisitDate] = useState<string | null>(null);
   const [showCalendar, setShowCalendar] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const showSuccess = useSuccessAlert();
   const showError = useErrorAlert();
   const goBack = useSmartBack();
 
-  const formatDate = (date: Date) =>
-    date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  // Jour seul (« 2027-01-15 ») : lu en UTC pour ne jamais glisser à la veille.
+  const formatDate = (day: string) =>
+    new Date(day).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
   const handleCreate = async () => {
     if (!firstname.trim() || !lastname.trim()) {
@@ -44,7 +45,7 @@ export default function CreateGuestScreen() {
         phone: phone.trim() || undefined,
         metier: metier.trim() || undefined,
         notes: notes.trim() || undefined,
-        visitDate: visitDate ? visitDate.toISOString().split('T')[0] : undefined,
+        visitDate: visitDate ?? undefined,
       });
       showSuccess(`${firstname.trim()} a bien été ajouté(e)`, 'Invité ajouté');
       goBack();
@@ -56,7 +57,7 @@ export default function CreateGuestScreen() {
   };
 
   const inputClass =
-    'rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 px-4 py-3.5 text-base text-gray-900 dark:text-white';
+    'rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 px-4 py-3.5 text-[16px] text-gray-900 dark:text-white';
 
   return (
     <View style={{ flex: 1 }} className="bg-gray-100">
@@ -145,20 +146,22 @@ export default function CreateGuestScreen() {
             <SafeAreaView>
               <View className="flex-row items-center justify-between px-6 py-4 border-b border-gray-200">
                 <Text className="text-lg font-bold text-gray-900">Date de venue</Text>
-                <Pressable onPress={() => setShowCalendar(false)}>
+                <Pressable onPress={() => setShowCalendar(false)} hitSlop={10} accessibilityLabel="Fermer">
                   <IconSymbol name="xmark.circle.fill" size={28} color="#6B7280" />
                 </Pressable>
               </View>
 
               <Calendar
-                current={(visitDate ?? new Date()).toISOString().split('T')[0]}
+                current={visitDate ?? localDay(new Date())}
+                minDate={localDay(new Date())}
+                firstDay={1}
                 onDayPress={(day) => {
-                  setVisitDate(new Date(day.timestamp));
+                  setVisitDate(day.dateString);
                   setShowCalendar(false);
                 }}
                 markedDates={
                   visitDate
-                    ? { [visitDate.toISOString().split('T')[0]]: { selected: true, selectedColor: '#2345C2' } }
+                    ? { [visitDate]: { selected: true, selectedColor: '#2345C2' } }
                     : {}
                 }
                 theme={{
@@ -168,6 +171,7 @@ export default function CreateGuestScreen() {
                   arrowColor: '#2345C2',
                 }}
               />
+              <View className="h-6" />
             </SafeAreaView>
           </View>
         </View>

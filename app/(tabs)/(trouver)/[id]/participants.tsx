@@ -187,7 +187,7 @@ export default function EventParticipantsScreen() {
                         onChangeText={setQuery}
                         placeholder="Chercher un nom ou un métier"
                         placeholderTextColor="#9CA3AF"
-                        className="flex-1 ml-2 py-2.5 text-base text-gray-900"
+                        className="flex-1 ml-2 py-2.5 text-[16px] text-gray-900"
                         autoCorrect={false}
                         clearButtonMode="while-editing"
                       />

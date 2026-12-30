@@ -25,6 +25,10 @@ const upcomingStatusInfo = (status: string) => UPCOMING_GUEST_STATUSES.find((s) 
 const formatShortDate = (dateString: string) =>
   new Date(dateString).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
 
+/** Jour seul, enregistré à minuit UTC : lu en UTC pour ne pas glisser à la veille. */
+const formatDay = (dateString: string) =>
+  new Date(dateString).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+
 export default function GuestsScreen() {
   const { id, tab: initialTab } = useLocalSearchParams<{ id: string; tab?: string }>();
   const groupId = Number(id);
@@ -285,7 +289,7 @@ export default function GuestsScreen() {
                   {item.visitDate && (
                     <View className="flex-row items-center gap-1.5 mt-1">
                       <IconSymbol name="calendar" size={13} color={BRAND.blue} />
-                      <Text className="text-xs font-semibold text-brand-600">Vient le {formatShortDate(item.visitDate)}</Text>
+                      <Text className="text-xs font-semibold text-brand-600">Vient le {formatDay(item.visitDate)}</Text>
                     </View>
                   )}
                 </View>
@@ -476,7 +480,7 @@ export default function GuestsScreen() {
                           placeholderTextColor="#9CA3AF"
                           multiline
                           maxLength={1000}
-                          className="text-sm text-gray-900 dark:text-white bg-gray-50 dark:bg-gray-800 rounded-xl p-3 min-h-16"
+                          className="text-[14px] text-gray-900 dark:text-white bg-gray-50 dark:bg-gray-800 rounded-xl p-3 min-h-16"
                           style={{ textAlignVertical: 'top' }}
                         />
                       </View>
@@ -490,7 +494,7 @@ export default function GuestsScreen() {
                           placeholderTextColor="#9CA3AF"
                           multiline
                           maxLength={1000}
-                          className="text-sm text-gray-900 dark:text-white bg-gray-50 dark:bg-gray-800 rounded-xl p-3 min-h-16"
+                          className="text-[14px] text-gray-900 dark:text-white bg-gray-50 dark:bg-gray-800 rounded-xl p-3 min-h-16"
                           style={{ textAlignVertical: 'top' }}
                         />
                       </View>

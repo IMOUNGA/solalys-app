@@ -111,7 +111,7 @@ export function PlaceField({
           value={query}
           onChangeText={setQuery}
           placeholder="12 rue de la République, Lyon"
-          className="flex-1 ml-2 py-3 text-base text-gray-900"
+          className="flex-1 ml-2 py-3 text-[16px] text-gray-900"
           placeholderTextColor="#9CA3AF"
           autoCorrect={false}
         />

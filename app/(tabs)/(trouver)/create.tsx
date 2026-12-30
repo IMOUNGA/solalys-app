@@ -33,6 +33,7 @@ import { TimePickerSheet, formatTime, toMinutes, fromMinutes, type TimeOfDay } f
 import { PlaceField, type ManualPlace } from '@/components/event/form/PlaceField';
 import type { Place } from '@/core/places/placeSearch';
 import { BRAND, initialsOf } from '@/lib/brand';
+import { localDay } from '@/lib/localDay';
 
 const MAX_DESCRIPTION_LENGTH = 500;
 const MAX_IMAGES = 5;
@@ -43,10 +44,6 @@ const WEEKDAYS_PLURAL = ['dimanches', 'lundis', 'mardis', 'mercredis', 'jeudis',
 
 const formatDate = (d: Date) =>
   d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (c) => c.toUpperCase());
-
-/** Date du jour au format AAAA-MM-JJ, en heure locale (pas en UTC). */
-const localDay = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 export default function CreateEventScreen() {
   const dispatch = useAppDispatch();

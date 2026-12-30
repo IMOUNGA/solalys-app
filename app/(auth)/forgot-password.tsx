@@ -126,7 +126,7 @@ const ForgotPasswordScreen = () => {
                                     </Text>
                                     <Pressable
                                         className="bg-brand py-3 px-4 rounded-xl active:opacity-80"
-                                        onPress={() => router.push('/(auth)/reset-password')}
+                                        onPress={() => router.push({ pathname: '/(auth)/reset-password', params: { token: devToken } })}
                                     >
                                         <Text className="text-white text-center font-semibold text-sm">
                                             Aller à Reset Password →

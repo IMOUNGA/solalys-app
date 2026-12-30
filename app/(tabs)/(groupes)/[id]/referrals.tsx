@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, FlatList, Pressable, ActivityIndicator, RefreshControl, TextInput as RNTextInput } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { BRAND } from '@/lib/brand';
+import { AMOUNT_ERROR, formatMoney, parseAmount } from '@/lib/amount';
 import { GradientHeader, HeaderPlus, HeaderTabs } from '@/components/ui/GradientHeader';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Avatar } from '@/components/Avatar';
@@ -89,9 +90,9 @@ export default function ReferralsScreen() {
   };
 
   const handleConfirmConversion = (referralId: number) => {
-    const amount = parseFloat(amountInput.replace(',', '.'));
-    if (!amount || amount <= 0) {
-      showError('Merci de saisir un montant valide');
+    const amount = parseAmount(amountInput);
+    if (!amount) {
+      showError(AMOUNT_ERROR);
       return;
     }
     updateStatus(referralId, 'converted', amount);
@@ -150,7 +151,7 @@ export default function ReferralsScreen() {
 
         {item.amount != null && (
           <Text className="text-lg font-bold text-brand mb-2">
-            {item.amount.toLocaleString('fr-FR')} €
+            {formatMoney(item.amount)}
           </Text>
         )}
 
@@ -186,7 +187,7 @@ export default function ReferralsScreen() {
           <View className="pt-2 border-t border-gray-100 dark:border-gray-800 gap-2">
             <View className="rounded-xl border-2 border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 px-3 py-2">
               <RNTextInput
-                className="text-base text-gray-900 dark:text-white"
+                className="text-[16px] text-gray-900 dark:text-white"
                 placeholder="Montant de l'affaire (€)"
                 placeholderTextColor="#9ca3af"
                 keyboardType="decimal-pad"
@@ -241,7 +242,7 @@ export default function ReferralsScreen() {
         </View>
         {item.amount != null && (
           <Text className="text-base font-bold text-brand mt-2">
-            {item.amount.toLocaleString('fr-FR')} € générés
+            {formatMoney(item.amount)} générés
           </Text>
         )}
       </View>

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, KeyboardAvoidingView, Platform, ScrollView, TextInput as RNTextInput, FlatList } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { BRAND } from '@/lib/brand';
+import { AMOUNT_ERROR, parseAmount } from '@/lib/amount';
 import { GradientHeader } from '@/components/ui/GradientHeader';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Avatar } from '@/components/Avatar';
@@ -29,9 +30,9 @@ export default function CreateRevenueScreen() {
   }, []);
 
   const handleCreate = async () => {
-    const parsedAmount = parseFloat(amount.replace(',', '.'));
-    if (!parsedAmount || parsedAmount <= 0) {
-      showError('Merci de saisir un montant valide');
+    const parsedAmount = parseAmount(amount);
+    if (!parsedAmount) {
+      showError(AMOUNT_ERROR);
       return;
     }
     if (!description.trim()) {
@@ -66,7 +67,7 @@ export default function CreateRevenueScreen() {
             <Text className="text-xs font-semibold text-gray-500">Montant (€)</Text>
             <View className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3.5">
               <RNTextInput
-                className="text-base text-gray-900 dark:text-white"
+                className="text-[16px] text-gray-900 dark:text-white"
                 placeholder="1500"
                 placeholderTextColor="#9ca3af"
                 keyboardType="decimal-pad"
@@ -80,7 +81,7 @@ export default function CreateRevenueScreen() {
             <Text className="text-xs font-semibold text-gray-500">Description</Text>
             <View className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3.5">
               <RNTextInput
-                className="text-base text-gray-900 dark:text-white"
+                className="text-[16px] text-gray-900 dark:text-white"
                 placeholder="Ex: Mission de conseil pour un client du groupe"
                 placeholderTextColor="#9ca3af"
                 value={description}

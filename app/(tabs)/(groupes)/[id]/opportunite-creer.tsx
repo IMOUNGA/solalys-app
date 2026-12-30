@@ -92,7 +92,7 @@ export default function CreateOpportunityScreen() {
             <Text className="text-xs font-semibold text-gray-500">Description</Text>
             <View className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3.5">
               <RNTextInput
-                className="text-base text-gray-900 dark:text-white"
+                className="text-[16px] text-gray-900 dark:text-white"
                 placeholder="Décrivez précisément votre besoin..."
                 placeholderTextColor="#9ca3af"
                 value={description}

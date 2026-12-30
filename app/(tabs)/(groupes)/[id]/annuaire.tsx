@@ -127,7 +127,7 @@ export default function GroupDirectoryScreen() {
             onChangeText={setQuery}
             placeholder="Rechercher un métier, une offre..."
             placeholderTextColor="#9CA3AF"
-            className="flex-1 text-base text-gray-900 dark:text-white"
+            className="flex-1 text-[16px] text-gray-900 dark:text-white"
           />
           {query.length > 0 && (
             <Pressable onPress={() => setQuery('')}>

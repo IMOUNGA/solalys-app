@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { GradientHeader } from '@/components/ui/GradientHeader';
 import { FormBlock, FieldLabel, inputClass } from '@/components/event/form/FormBlock';
 import { BRAND } from '@/lib/brand';
+import { normalizeWebLink } from '@/lib/webLink';
 import * as ImagePicker from 'expo-image-picker';
 import { PHOTO_PICKER_OPTIONS } from '@/lib/photoPicker';
 import { IconSymbol } from '@/components/ui/icon-symbol';
@@ -109,11 +110,12 @@ export default function EditGroupScreen() {
     try {
       const updateData: any = {
         name: name.trim(),
-        slogan: slogan.trim() || undefined,
+        // null (et non undefined) : un champ vidé doit être effacé côté serveur.
+        slogan: slogan.trim() || null,
         city: city.trim(),
         country: country.trim(),
-        adresse: address.trim() || undefined,
-        link: link.trim() || undefined,
+        adresse: address.trim() || null,
+        link: normalizeWebLink(link),
         publicStats,
         absenceAlertThreshold: absenceThreshold,
       };

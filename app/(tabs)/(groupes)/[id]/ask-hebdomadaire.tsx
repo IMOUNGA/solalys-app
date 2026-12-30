@@ -113,7 +113,7 @@ export default function WeeklyAskScreen() {
             multiline
             autoFocus
             maxLength={MAX_LENGTH}
-            className="text-sm text-gray-900 dark:text-white bg-gray-50 dark:bg-gray-800 rounded-xl p-3 min-h-20"
+            className="text-[14px] text-gray-900 dark:text-white bg-gray-50 dark:bg-gray-800 rounded-xl p-3 min-h-20"
             style={{ textAlignVertical: 'top' }}
           />
           <View className="flex-row items-center justify-between mt-3">

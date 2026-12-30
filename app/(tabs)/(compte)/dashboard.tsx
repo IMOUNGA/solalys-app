@@ -7,6 +7,7 @@ import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Avatar } from '@/components/Avatar';
 import { GradientHeader } from '@/components/ui/GradientHeader';
 import { FormBlock } from '@/components/event/form/FormBlock';
+import { formatMoney } from '@/lib/amount';
 import { BRAND } from '@/lib/brand';
 import { useAppDispatch, useAppSelector } from '@/hooks/useRedux';
 import { useConfirmAlert, useErrorAlert } from '@/hooks/useAlert';
@@ -15,6 +16,7 @@ import { fetchMyGroupsThunk } from '@/store/thunks/groupsThunks';
 import { RevenueDashboard } from '@/types/referral';
 import { Opportunity, OPPORTUNITY_TYPES } from '@/types/opportunity';
 import { Guest, GUEST_STATUSES, UPCOMING_GUEST_STATUSES } from '@/types/guest';
+import { useSubscriptionTier } from '@/hooks/useSubscriptionTier';
 
 const CURRENT_YEAR = new Date().getFullYear();
 type DashboardTab = 'ca' | 'opportunities' | 'guests';
@@ -31,7 +33,6 @@ const CREATE_LABEL_BY_TAB: Record<DashboardTab, string> = {
   guests: 'Proposer un invité',
 };
 
-const formatMoney = (amount: number) => `${amount.toLocaleString('fr-FR')} €`;
 
 const formatDate = (dateString?: string | null) =>
   dateString ? new Date(dateString).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
@@ -60,22 +61,7 @@ export default function DashboardScreen() {
   // Palier requis pour le CA et les opportunités — vérifié côté client
   // pour éviter d'envoyer l'utilisateur vers un formulaire qui échouera de
   // toute façon, plutôt que de le laisser essuyer un 403 après coup.
-  const [subscriptionTier, setSubscriptionTier] = useState<string | null>(null);
-  const [tierLoading, setTierLoading] = useState(true);
-  const hasPro = subscriptionTier === 'pro' || subscriptionTier === 'organisateur';
-
-  useEffect(() => {
-    (async () => {
-      try {
-        const res = await apiService.users.getSubscription();
-        setSubscriptionTier(res.data?.subscriptionTier ?? 'gratuit');
-      } catch {
-        setSubscriptionTier('gratuit');
-      } finally {
-        setTierLoading(false);
-      }
-    })();
-  }, []);
+  const { hasPro, loading: tierLoading } = useSubscriptionTier();
 
   useEffect(() => {
     if (myGroups.length === 0) {

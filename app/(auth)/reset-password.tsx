@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Pressable, Text, View, ActivityIndicator, ScrollView, KeyboardAvoidingView, Platform, Dimensions, Image } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { BRAND } from '@/lib/brand';
 import { LinearGradient } from 'expo-linear-gradient';
 import { IconSymbol } from '@/components/ui/icon-symbol';
@@ -16,34 +16,21 @@ const ResetPasswordScreen = () => {
     const showErrorAlert = useErrorAlert();
     const params = useLocalSearchParams();
 
-    const [token, setToken] = useState('');
+    const token = typeof params.token === 'string' ? params.token : '';
     const [newPassword, setNewPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [errors, setErrors] = useState<{
-        token?: string;
         newPassword?: string;
         confirmPassword?: string;
     }>({});
     const [isLoading, setIsLoading] = useState(false);
     const [resetSuccess, setResetSuccess] = useState(false);
 
-    // Récupérer le token depuis les query params si disponible
-    useEffect(() => {
-        if (params.token && typeof params.token === 'string') {
-            setToken(params.token);
-        }
-    }, [params.token]);
-
     const validateForm = (): boolean => {
         const newErrors: {
-            token?: string;
-            newPassword?: string;
+                newPassword?: string;
             confirmPassword?: string;
         } = {};
-
-        if (!token.trim()) {
-            newErrors.token = 'Le token est requis';
-        }
 
         const passwordError = validatePassword(newPassword, 8);
         if (passwordError) newErrors.newPassword = passwordError;
@@ -99,7 +86,7 @@ const ResetPasswordScreen = () => {
 
                             <Pressable
                                 className="py-4 px-6 rounded-2xl w-full active:opacity-80"
-                                onPress={() => router.push('/(auth)/sign-in')}
+                                onPress={() => router.replace('/(auth)/sign-in')}
                             >
                                 <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 16, backgroundColor: BRAND.blue }} />
                                 <Text className="text-white text-center font-bold text-lg">
@@ -112,6 +99,9 @@ const ResetPasswordScreen = () => {
             </View>
         );
     }
+
+    // Écran ouvert sans lien d'email : rien à valider, on repart de la demande.
+    if (!token) return <Redirect href="/(auth)/forgot-password" />;
 
     return (
         <View className="flex-1">
@@ -133,7 +123,7 @@ const ResetPasswordScreen = () => {
                         {/* Bouton retour */}
                         <Pressable
                             className="flex-row items-center gap-2 active:opacity-60 mb-8"
-                            onPress={() => router.back()}
+                            onPress={() => (router.canGoBack() ? router.back() : router.replace('/(auth)/sign-in'))}
                             disabled={isLoading}
                         >
                             <View className="bg-white/20 rounded-full p-2">
@@ -156,23 +146,6 @@ const ResetPasswordScreen = () => {
                         {/* Form Card */}
                         <View className="bg-white rounded-3xl p-6">
                             <View className="gap-5">
-                                {/* Token - seulement visible si pas fourni dans l'URL */}
-                                {!params.token && (
-                                    <TextInput
-                                        label="Token de réinitialisation"
-                                        placeholder="Collez le token reçu par email"
-                                        value={token}
-                                        onChangeText={(text: string) => {
-                                            setToken(text);
-                                            if (errors.token) setErrors({ ...errors, token: undefined });
-                                        }}
-                                        error={errors.token}
-                                        autoCapitalize="none"
-                                        autoComplete="off"
-                                        icon="key"
-                                    />
-                                )}
-
                                 <TextInput
                                     label="Nouveau mot de passe"
                                     placeholder="••••••••"

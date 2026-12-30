@@ -393,7 +393,7 @@ export default function TrouverScreen() {
               onChangeText={setSearchQuery}
               placeholder="Réunion, groupe, ville..."
               placeholderTextColor="#9CA3AF"
-              className="flex-1 ml-3 text-base text-gray-900"
+              className="flex-1 ml-3 text-[16px] text-gray-900"
               returnKeyType="search"
             />
             {(searchQuery || hasSearched) && (

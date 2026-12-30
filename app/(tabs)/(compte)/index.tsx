@@ -16,8 +16,8 @@ import { fetchMyParticipationsThunk } from '@/store/thunks/eventsThunks';
 import { useSuccessAlert, useErrorAlert, useConfirmAlert } from '@/hooks/useAlert';
 import { apiService } from '@/services/apiService';
 import { openSitePage } from '@/lib/links';
-import { logoutPurchasesUser } from '@/services/purchasesService';
 import { useSubscriptionTier, type SubscriptionTier } from '@/hooks/useSubscriptionTier';
+import { formatMoney } from '@/lib/amount';
 import { BRAND } from '@/lib/brand';
 
 const TIER_LABEL: Record<SubscriptionTier, string> = { gratuit: 'Gratuit', pro: 'Pro', organisateur: 'Organisateur' };
@@ -121,7 +121,6 @@ const CompteScreen = () => {
                 try {
                     await dispatch(logoutThunk()).unwrap();
                     dispatch(logoutState());
-                    await logoutPurchasesUser();
                     router.replace('/(tabs)/(trouver)');
                 } catch (error) {
                     // Error handled
@@ -289,7 +288,7 @@ const CompteScreen = () => {
                     <Stat value={String(myGroups?.length || 0)} label={(myGroups?.length || 0) > 1 ? 'groupes' : 'groupe'} onPress={() => router.push('/(tabs)/(groupes)')} />
                     <View className="w-px bg-gray-100" />
                     <Stat
-                        value={`${totalCA.toLocaleString('fr-FR')} €`}
+                        value={formatMoney(totalCA)}
                         label={`générés ${CURRENT_YEAR}`}
                         gold
                         onPress={() => router.push('/(tabs)/(compte)/dashboard' as any)}

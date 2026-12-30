@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, ScrollView, Pressable, ActivityIndicator, RefreshControl, Modal, Switch } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { formatMoney } from '@/lib/amount';
 import { BRAND } from '@/lib/brand';
 import { GradientHeader } from '@/components/ui/GradientHeader';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -19,7 +20,6 @@ const CURRENT_YEAR = new Date().getFullYear();
 
 const MONTH_LABELS = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'];
 
-const formatMoney = (amount: number) => `${amount.toLocaleString('fr-FR')} €`;
 
 const csvEscape = (value: string) => {
   if (/[",\n]/.test(value)) {

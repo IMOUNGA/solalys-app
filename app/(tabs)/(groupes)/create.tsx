@@ -1,14 +1,16 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { View, Text, ScrollView, Pressable, TextInput, KeyboardAvoidingView, ActivityIndicator, Platform, Image } from 'react-native';
 import { router } from 'expo-router';
 import { GradientHeader } from '@/components/ui/GradientHeader';
 import { UpgradeRequired } from '@/components/ui/UpgradeRequired';
 import { FormBlock, FieldLabel, inputClass } from '@/components/event/form/FormBlock';
 import { BRAND } from '@/lib/brand';
+import { normalizeWebLink } from '@/lib/webLink';
 import * as ImagePicker from 'expo-image-picker';
 import { PHOTO_PICKER_OPTIONS } from '@/lib/photoPicker';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useAppDispatch } from '@/hooks/useRedux';
+import { useSubscriptionTier } from '@/hooks/useSubscriptionTier';
 import { apiService } from '@/services/apiService';
 import { apiErrorMessage } from '@/store/thunks/authThunks';
 import { fetchMyGroupsThunk } from '@/store/thunks/groupsThunks';
@@ -22,8 +24,7 @@ export default function CreateGroupScreen() {
   const showSuccess = useSuccessAlert();
   const showError = useErrorAlert();
 
-  const [tierLoading, setTierLoading] = useState(true);
-  const [hasPro, setHasPro] = useState(false);
+  const { hasPro, loading: tierLoading } = useSubscriptionTier();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [images, setImages] = useState<ImagePicker.ImagePickerAsset[]>([]);
@@ -33,20 +34,6 @@ export default function CreateGroupScreen() {
   const [country, setCountry] = useState('');
   const [address, setAddress] = useState('');
   const [link, setLink] = useState('');
-
-  useEffect(() => {
-    (async () => {
-      try {
-        const res = await apiService.users.getSubscription();
-        const tier = res.data?.subscriptionTier ?? 'gratuit';
-        setHasPro(tier === 'pro' || tier === 'organisateur');
-      } catch {
-        setHasPro(false);
-      } finally {
-        setTierLoading(false);
-      }
-    })();
-  }, []);
 
   const pickImages = async () => {
     if (images.length >= MAX_IMAGES) {
@@ -90,7 +77,7 @@ export default function CreateGroupScreen() {
         city: city.trim(),
         country: country.trim(),
         adresse: address.trim() || undefined,
-        link: link.trim() || undefined,
+        link: normalizeWebLink(link) ?? undefined,
       });
       const createdGroup = response.data;
       let failedUploads = 0;
@@ -122,7 +109,12 @@ export default function CreateGroupScreen() {
         }
 
         if (uploadedImageUrls.length > 0) {
-          await apiService.groups.update(createdGroup.id, { images: uploadedImageUrls });
+          // Un échec ici ne doit pas faire croire que le groupe n'existe pas.
+          await apiService.groups
+            .update(createdGroup.id, { images: uploadedImageUrls })
+            .catch(() => {
+              failedUploads = images.length;
+            });
         }
       }
 
