@@ -48,7 +48,11 @@ const SignIn = () => {
         if (!validateForm()) return;
 
         try {
-            await dispatch(setCredentialsThunk({ email, password })).unwrap();
+            const { pending } = await dispatch(setCredentialsThunk({ email, password })).unwrap();
+            if (pending) {
+                router.push('/(auth)/verify-email');
+                return;
+            }
             goAfterAuth('/(tabs)/(trouver)');
         } catch (err: any) {
             showErrorAlert(

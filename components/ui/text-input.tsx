@@ -12,6 +12,7 @@ interface TextInputProps {
     keyboardType?: 'default' | 'email-address' | 'numeric' | 'phone-pad';
     autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
     autoComplete?: React.ComponentProps<typeof RNTextInput>['autoComplete'];
+    maxLength?: number;
     icon?: React.ComponentProps<typeof IconSymbol>['name'];
 }
 
@@ -25,6 +26,7 @@ export const TextInput = ({
     keyboardType = 'default',
     autoCapitalize = 'none',
     autoComplete,
+    maxLength,
     icon,
 }: TextInputProps) => {
     const [isPasswordVisible, setIsPasswordVisible] = useState(false);
@@ -66,6 +68,7 @@ export const TextInput = ({
                     keyboardType={keyboardType}
                     autoCapitalize={autoCapitalize}
                     autoComplete={autoComplete}
+                    maxLength={maxLength}
                     onFocus={() => setIsFocused(true)}
                     onBlur={() => setIsFocused(false)}
                 />

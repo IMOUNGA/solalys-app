@@ -3,6 +3,8 @@ export const URLS = {
     AUTH: {
         LOGIN: '/auth/signin',
         REGISTER: '/auth/signup',
+        VERIFY_EMAIL: '/auth/verify-email',
+        RESEND_CODE: '/auth/resend-code',
         LOGOUT: '/auth/logout',
         ME: '/auth/me',
         FORGOT_PASSWORD: '/auth/forgot-password',

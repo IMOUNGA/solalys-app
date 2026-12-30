@@ -69,7 +69,11 @@ const SignUp = () => {
         if (!validateForm()) return;
 
         try {
-            await dispatch(registerThunk({ firstname: firstName, lastname: lastName, email, password })).unwrap();
+            const { pending } = await dispatch(registerThunk({ firstname: firstName, lastname: lastName, email, password })).unwrap();
+            if (pending) {
+                router.push('/(auth)/verify-email');
+                return;
+            }
             goAfterAuth('/(tabs)/(trouver)');
         } catch (err: any) {
             showErrorAlert(

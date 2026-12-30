@@ -3,6 +3,9 @@ import { createAsyncThunk } from '@reduxjs/toolkit'
 import { ApiService } from '@/services/apiService'
 import { saveTokens, loadTokens, clearTokens } from '@/lib/secureToken'
 import { URLS } from "@/constants/urls/apiUrls";
+import { accountAccess } from '@/composition/dependencies';
+import type { AccessResult, PendingVerification } from '@/core/account/accountAccess';
+import type { User } from '@/lib/interfaces/user';
 import { logoutPurchasesUser } from '@/services/purchasesService';
 import type { RootState } from '@/store';
 
@@ -15,21 +18,29 @@ export function apiErrorMessage(error: any, fallback: string): string {
     return fallback;
 }
 
+/** Session ouverte (jetons gardés sur l'appareil), ou code à saisir d'abord. */
+type AuthResult = { user: User | null; pending: PendingVerification | null }
+
+async function keep(result: AccessResult): Promise<AuthResult> {
+    if (result.kind === 'verification') return { user: null, pending: result.pending }
+    await saveTokens(result.session.accessToken, result.session.refreshToken)
+    return { user: result.session.user, pending: null }
+}
+
 /**
- * Register: appelle /auth/signup, crée un nouveau compte utilisateur
+ * Register: crée le compte. La session ne s'ouvre qu'après la saisie du code
+ * envoyé par email (confirmEmailThunk).
  */
 export const registerThunk = createAsyncThunk(
     'auth/register',
     async (credentials: { firstname: string; lastname: string; email: string; password: string }) => {
         try {
-            const { data } = await ApiService.post(URLS.AUTH.REGISTER, {
+            return await keep(await accountAccess.signUp({
                 firstname: credentials.firstname.trim(),
                 lastname: credentials.lastname.trim(),
                 email: credentials.email.trim().toLowerCase(),
                 password: credentials.password,
-            })
-            await saveTokens(data.accessToken, data.refreshToken)
-            return { user: data.user }
+            }))
         } catch (error: any) {
             throw new Error(apiErrorMessage(error, "La création du compte a échoué, réessayez."))
         }
@@ -37,24 +48,39 @@ export const registerThunk = createAsyncThunk(
 )
 
 /**
- * Login: appelle /auth/signin, sauvegarde les tokens en SecureStore + mémoire,
- * retourne le user pour hydrater le slice.
+ * Login: ouvre la session, ou demande le code si l'adresse n'a jamais été
+ * confirmée.
  */
 export const setCredentialsThunk = createAsyncThunk(
     'auth/login',
     async (credentials: { email: string; password: string }) => {
         try {
-            const { data } = await ApiService.post(URLS.AUTH.LOGIN, {
-                email: credentials.email.trim().toLowerCase(),
-                password: credentials.password,
-            })
-            await saveTokens(data.accessToken, data.refreshToken)
-            return { user: data.user }
+            return await keep(await accountAccess.signIn(credentials.email.trim().toLowerCase(), credentials.password))
         } catch (error: any) {
             throw new Error(apiErrorMessage(error, 'La connexion a échoué, réessayez.'))
         }
     }
 )
+
+/** Code reçu par email : ouvre la session. */
+export const confirmEmailThunk = createAsyncThunk(
+    'auth/confirmEmail',
+    async ({ token, code }: { token: string; code: string }) => {
+        try {
+            return await keep({ kind: 'session', session: await accountAccess.confirmEmail(token, code) })
+        } catch (error: any) {
+            throw new Error(apiErrorMessage(error, 'La vérification a échoué, réessayez.'))
+        }
+    }
+)
+
+export const resendCodeThunk = createAsyncThunk('auth/resendCode', async (token: string) => {
+    try {
+        return await accountAccess.resendCode(token)
+    } catch (error: any) {
+        throw new Error(apiErrorMessage(error, "L'envoi du code a échoué, réessayez."))
+    }
+})
 
 /**
  * Bootstrap de session au démarrage : charge les tokens et vérifie l'utilisateur.
