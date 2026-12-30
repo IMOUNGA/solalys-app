@@ -1,3 +1,4 @@
+import type { Event as SolalysEvent } from '@/types/event';
 import axios, {AxiosRequestConfig, AxiosResponse} from "axios";
 import {store} from "@/store";
 import {getAccessToken, getRefreshToken, saveTokens, clearTokens, whenTokensLoaded} from "@/lib/secureToken";
@@ -235,6 +236,7 @@ export const apiService = {
         },
         getMyEvents: () => apiInstance.get('/events/me'),
         getMyParticipations: () => apiInstance.get('/events/me/participations'),
+        getMyInvitations: () => apiInstance.get<SolalysEvent[]>('/events/me/invitations'),
         create: (data: any) => apiInstance.post('/events', data),
         update: (id: number, data: any) => apiInstance.patch(`/events/${id}`, data),
         delete: (id: number) => apiInstance.delete(`/events/${id}`),

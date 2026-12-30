@@ -164,18 +164,23 @@ export default function GroupesScreen() {
           contentContainerStyle={{ paddingBottom: 100 }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         >
-          {pendingInvitations > 0 && (
-            <Pressable
-              onPress={() => router.push('/(tabs)/(groupes)/invitations' as any)}
-              className="mx-3 mt-3 rounded-2xl px-4 py-3 flex-row items-center bg-gold-50 active:opacity-80"
-            >
-              <IconSymbol name="envelope.fill" size={18} color="#9A6A00" />
-              <Text className="flex-1 ml-3 text-sm font-semibold" style={{ color: '#7A5300' }}>
-                {`${pendingInvitations} invitation${pendingInvitations > 1 ? 's' : ''} en attente`}
-              </Text>
+          {/* Toujours accessible ; en doré quand une réponse est attendue. */}
+          <Pressable
+            onPress={() => router.push('/(tabs)/(groupes)/invitations' as any)}
+            className={`mx-3 mt-3 rounded-2xl px-4 py-3 flex-row items-center active:opacity-80 ${pendingInvitations > 0 ? 'bg-gold-50' : 'bg-white'}`}
+          >
+            <IconSymbol name="envelope.fill" size={18} color={pendingInvitations > 0 ? '#9A6A00' : BRAND.blue} />
+            <Text className="flex-1 ml-3 text-sm font-semibold" style={{ color: pendingInvitations > 0 ? '#7A5300' : '#111827' }}>
+              {pendingInvitations > 0
+                ? `${pendingInvitations} invitation${pendingInvitations > 1 ? 's' : ''} en attente`
+                : 'Invitations'}
+            </Text>
+            {pendingInvitations > 0 ? (
               <Text className="text-sm font-semibold text-gold-600">Voir</Text>
-            </Pressable>
-          )}
+            ) : (
+              <IconSymbol name="chevron.right" size={14} color="#9CA3AF" />
+            )}
+          </Pressable>
 
           {groups.length === 0 ? (
             <View className="bg-white rounded-2xl mx-3 mt-3 p-6 items-center">

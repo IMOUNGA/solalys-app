@@ -1,19 +1,19 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { useReconnected } from '@/lib/connectivity';
 import { View, Text, ScrollView, Pressable, RefreshControl, ActivityIndicator, SafeAreaView, Image, Linking, Platform } from 'react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAppDispatch, useAppSelector } from '@/hooks/useRedux';
 import { fetchMyParticipationsThunk, fetchMyEventsThunk, deleteEventThunk } from '@/store/thunks/eventsThunks';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { EventThumb } from '@/components/event/EventThumb';
-import { useAlert, useErrorAlert } from '@/hooks/useAlert';
+import { useAlert, useErrorAlert, useSuccessAlert } from '@/hooks/useAlert';
 import { apiService } from '@/services/apiService';
 import { BRAND } from '@/lib/brand';
 import { groupSeries, relativeDay, seriesRhythm, shortDateTime, splitByTime, type SeriesSummary } from '@/lib/myEvents';
 import type { Event } from '@/types/event';
 
-type TabType = 'participations' | 'creations';
+type TabType = 'participations' | 'invitations' | 'creations';
 
 const countOf = (e: Event) => e.participantCount ?? e.participants?.length ?? 0;
 const openEvent = (id: number) => router.push(`/(tabs)/(events)/${id}` as any);
@@ -158,13 +158,43 @@ export default function MyEventsScreen() {
   const [busyId, setBusyId] = useState<number | null>(null);
   const { showAlert } = useAlert();
   const showError = useErrorAlert();
+  const showSuccess = useSuccessAlert();
+  // Réunions de mes groupes qui attendent ma réponse.
+  const [invitations, setInvitations] = useState<Event[]>([]);
 
-  useEffect(() => {
-    if (user && authStatus === 'authenticated') {
-      dispatch(fetchMyParticipationsThunk());
-      dispatch(fetchMyEventsThunk());
+  const loadInvitations = useCallback(
+    () =>
+      apiService.events
+        .getMyInvitations()
+        .then((res) => setInvitations(res.data || []))
+        .catch(() => {}),
+    [],
+  );
+
+  // À chaque retour sur l'écran : on a pu répondre depuis la fiche d'une réunion.
+  useFocusEffect(
+    useCallback(() => {
+      if (user && authStatus === 'authenticated') {
+        dispatch(fetchMyParticipationsThunk());
+        dispatch(fetchMyEventsThunk());
+        loadInvitations();
+      }
+    }, [dispatch, user, authStatus, loadInvitations]),
+  );
+
+  const answer = async (event: Event, coming: boolean) => {
+    setBusyId(event.id);
+    try {
+      await (coming ? apiService.events.join(event.id) : apiService.attendance.excuse(event.id));
+      setInvitations((prev) => prev.filter((e) => e.id !== event.id));
+      if (coming) dispatch(fetchMyParticipationsThunk());
+      showSuccess(coming ? `Vous êtes inscrit à « ${event.name} ».` : 'Les responsables du groupe sont prévenus de votre absence.');
+    } catch (error: any) {
+      showError(error?.response?.data?.message || "Impossible d'enregistrer votre réponse");
+    } finally {
+      setBusyId(null);
     }
-  }, [dispatch, user, authStatus]);
+  };
 
   const going = useMemo(() => splitByTime(myParticipations), [myParticipations]);
   const created = useMemo(() => splitByTime(myEvents), [myEvents]);
@@ -175,7 +205,7 @@ export default function MyEventsScreen() {
   const onRefresh = async () => {
     if (!user || authStatus !== 'authenticated') return;
     setRefreshing(true);
-    await Promise.all([dispatch(fetchMyParticipationsThunk()), dispatch(fetchMyEventsThunk())]);
+    await Promise.all([dispatch(fetchMyParticipationsThunk()), dispatch(fetchMyEventsThunk()), loadInvitations()]);
     setRefreshing(false);
   };
   useReconnected(onRefresh);
@@ -288,7 +318,8 @@ export default function MyEventsScreen() {
               {(
                 [
                   ['participations', `J'y vais · ${going.upcoming.length}`],
-                  ['creations', `Mes créations · ${creationsCount}`],
+                  ['invitations', `Invitations · ${invitations.length}`],
+                  ['creations', `Créations · ${creationsCount}`],
                 ] as const
               ).map(([tab, label]) => (
                 <Pressable
@@ -330,7 +361,7 @@ export default function MyEventsScreen() {
 
   const loading = status === 'loading' && myParticipations.length === 0 && myEvents.length === 0;
   const sections = activeTab === 'participations' ? going : created;
-  const isEmpty = sections.upcoming.length === 0 && sections.past.length === 0;
+  const isEmpty = activeTab !== 'invitations' && sections.upcoming.length === 0 && sections.past.length === 0;
 
   const emptyState = (
     <View className="bg-white rounded-2xl mx-3 mt-4 p-6 items-center">
@@ -357,6 +388,48 @@ export default function MyEventsScreen() {
     </View>
   );
 
+  const invitationsList =
+    invitations.length === 0 ? (
+      <View className="bg-white rounded-2xl mx-3 mt-4 p-6 items-center">
+        <View className="bg-brand-50 rounded-full p-4 mb-3">
+          <IconSymbol name="envelope.fill" size={28} color={BRAND.blue} />
+        </View>
+        <Text className="text-lg font-bold text-gray-900 text-center mb-1">Vous avez répondu à tout</Text>
+        <Text className="text-sm text-gray-500 text-center">
+          Les prochaines réunions de vos groupes apparaîtront ici tant que vous n&apos;aurez pas répondu.
+        </Text>
+      </View>
+    ) : (
+      <>
+        <SectionTitle>En attente de votre réponse</SectionTitle>
+        {invitations.map((e) => (
+          <EventRow
+            key={e.id}
+            event={e}
+            footer={
+              <View className={`flex-row gap-2 mt-3 ${busyId !== null ? 'opacity-50' : ''}`}>
+                <Pressable
+                  onPress={() => answer(e, false)}
+                  disabled={busyId !== null}
+                  className="flex-1 py-2.5 rounded-xl border border-gray-200 items-center active:bg-gray-50"
+                >
+                  <Text className="text-sm font-semibold text-gray-600">Absent</Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => answer(e, true)}
+                  disabled={busyId !== null}
+                  className="flex-1 py-2.5 rounded-xl items-center active:opacity-80"
+                  style={{ backgroundColor: BRAND.blue }}
+                >
+                  <Text className="text-sm font-semibold text-white">Je viens</Text>
+                </Pressable>
+              </View>
+            }
+          />
+        ))}
+      </>
+    );
+
   const upcomingNoneNote = (text: string) => (
     <View className="bg-white rounded-2xl mx-3 mt-4 p-4">
       <Text className="text-sm text-gray-500">{text}</Text>
@@ -382,7 +455,9 @@ export default function MyEventsScreen() {
           contentContainerStyle={{ paddingBottom: 100 }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         >
-          {isEmpty ? (
+          {activeTab === 'invitations' ? (
+            invitationsList
+          ) : isEmpty ? (
             emptyState
           ) : activeTab === 'participations' ? (
             <>
