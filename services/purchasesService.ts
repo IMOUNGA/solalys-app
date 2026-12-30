@@ -98,14 +98,21 @@ export async function getFreeTrialEligibleProductIds(packages: PurchasesPackage[
   }
 }
 
+/** Identifiants des formules en cours sur le store (mensuelle ou annuelle). */
+export async function getActiveProductIds(): Promise<string[]> {
+  if (!configured) return [];
+  const info = await Purchases.getCustomerInfo();
+  return info.activeSubscriptions;
+}
+
 /**
- * Déclenche l'achat natif. Renvoie les entitlements actifs après achat —
- * le palier réel est de toute façon synchronisé côté serveur via le
- * webhook RevenueCat, ceci sert juste au retour visuel immédiat.
+ * Déclenche l'achat natif. Renvoie false quand le store garde la formule en
+ * cours jusqu'à l'échéance (ex. passage du mensuel à l'annuel) — le palier
+ * réel est de toute façon synchronisé côté serveur via le webhook RevenueCat.
  */
-export async function purchasePackage(pkg: PurchasesPackage): Promise<string[]> {
+export async function purchasePackage(pkg: PurchasesPackage): Promise<boolean> {
   const { customerInfo } = await Purchases.purchasePackage(pkg);
-  return Object.keys(customerInfo.entitlements.active);
+  return customerInfo.activeSubscriptions.includes(pkg.product.identifier);
 }
 
 export async function restorePurchases(): Promise<string[]> {

@@ -6,7 +6,7 @@ import { AMOUNT_ERROR, formatMoney, parseAmount } from '@/lib/amount';
 import { GradientHeader, HeaderPlus, HeaderTabs } from '@/components/ui/GradientHeader';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Avatar } from '@/components/Avatar';
-import { useAlert, useErrorAlert } from '@/hooks/useAlert';
+import { useAlert, useErrorAlert, useSuccessAlert } from '@/hooks/useAlert';
 import { useSubscriptionTier } from '@/hooks/useSubscriptionTier';
 import { UpgradeRequired } from '@/components/ui/UpgradeRequired';
 import { apiService } from '@/services/apiService';
@@ -36,6 +36,7 @@ export default function ReferralsScreen() {
   const groupId = Number(id);
   const { showAlert } = useAlert();
   const showError = useErrorAlert();
+  const showSuccess = useSuccessAlert();
   const { hasPro, loading: tierLoading } = useSubscriptionTier();
   const [given, setGiven] = useState<Referral[]>([]);
   const [received, setReceived] = useState<Referral[]>([]);
@@ -75,12 +76,22 @@ export default function ReferralsScreen() {
     setRefreshing(false);
   };
 
-  const updateStatus = async (referralId: number, status: string, amount?: number) => {
+  const updateStatus = async (referral: Referral, status: 'accepted' | 'converted' | 'declined', amount?: number) => {
+    const referralId = referral.id;
+    // L'auteur reçoit une notification ; celui qui répond a sa confirmation ici.
+    const informed = referral.fromUser ? ` ${referral.fromUser.firstname} reçoit une notification.` : '';
     setBusyId(referralId);
     try {
       await apiService.referrals.updateStatus(referralId, { status, amount });
       setConvertingId(null);
       setAmountInput('');
+      showSuccess(
+        {
+          accepted: `Recommandation acceptée.${informed} Une fois l'affaire conclue, touchez « Marquer convertie » pour indiquer son montant.`,
+          converted: `Affaire enregistrée.${informed}`,
+          declined: `Recommandation refusée.${informed}`,
+        }[status],
+      );
       await load();
     } catch (error: any) {
       showError(error?.response?.data?.message || 'Une erreur est survenue');
@@ -89,13 +100,13 @@ export default function ReferralsScreen() {
     }
   };
 
-  const handleConfirmConversion = (referralId: number) => {
+  const handleConfirmConversion = (referral: Referral) => {
     const amount = parseAmount(amountInput);
     if (!amount) {
       showError(AMOUNT_ERROR);
       return;
     }
-    updateStatus(referralId, 'converted', amount);
+    updateStatus(referral, 'converted', amount);
   };
 
   const handleCreate = () => {
@@ -159,7 +170,7 @@ export default function ReferralsScreen() {
           <View className="flex-row gap-2 pt-2 border-t border-gray-100 dark:border-gray-800">
             {item.status === 'pending' && (
               <Pressable
-                onPress={() => updateStatus(item.id, 'accepted')}
+                onPress={() => updateStatus(item, 'accepted')}
                 disabled={isBusy}
                 className="flex-1 py-2.5 rounded-xl bg-brand-50 dark:bg-brand-950 items-center active:opacity-70"
               >
@@ -174,7 +185,7 @@ export default function ReferralsScreen() {
               <Text className="text-xs font-semibold text-brand">Marquer convertie</Text>
             </Pressable>
             <Pressable
-              onPress={() => updateStatus(item.id, 'declined')}
+              onPress={() => updateStatus(item, 'declined')}
               disabled={isBusy}
               className="flex-1 py-2.5 rounded-xl bg-gray-100 dark:bg-gray-800 items-center active:opacity-70"
             >
@@ -204,7 +215,7 @@ export default function ReferralsScreen() {
                 <Text className="text-xs font-semibold text-gray-500 dark:text-gray-400">Annuler</Text>
               </Pressable>
               <Pressable
-                onPress={() => handleConfirmConversion(item.id)}
+                onPress={() => handleConfirmConversion(item)}
                 disabled={isBusy}
                 className="flex-1 py-2.5 rounded-xl bg-brand items-center active:opacity-90"
               >

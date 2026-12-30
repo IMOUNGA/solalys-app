@@ -11,6 +11,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { openSitePage } from '@/lib/links';
 import {
   freeTrialLabel,
+  getActiveProductIds,
   getAvailablePackages,
   getFreeTrialEligibleProductIds,
   purchasePackage,
@@ -91,6 +92,7 @@ export default function AbonnementScreen() {
   const [paidTier, setPaidTier] = useState<Tier>('gratuit');
   const [source, setSource] = useState<string | null>(null);
   const [packages, setPackages] = useState<PurchasesPackage[]>([]);
+  const [activeProductIds, setActiveProductIds] = useState<string[]>([]);
   const [trialEligible, setTrialEligible] = useState<Set<string>>(new Set());
   const [period, setPeriod] = useState<Period>('annual');
   const [loading, setLoading] = useState(true);
@@ -120,6 +122,7 @@ export default function AbonnementScreen() {
       setPackages([]);
       setTrialEligible(new Set());
     }
+    setActiveProductIds(await getActiveProductIds().catch(() => []));
   }, []);
 
   useEffect(() => {
@@ -139,8 +142,12 @@ export default function AbonnementScreen() {
   const handlePurchase = async (pkg: PurchasesPackage) => {
     setPurchasingId(pkg.identifier);
     try {
-      await purchasePackage(pkg);
-      showSuccess("Abonnement activé ! Ça peut prendre quelques secondes à se refléter partout dans l'app.");
+      const immediate = await purchasePackage(pkg);
+      showSuccess(
+        immediate
+          ? "Abonnement activé ! Ça peut prendre quelques secondes à se refléter partout dans l'app."
+          : 'Changement enregistré. Votre formule actuelle reste active jusqu’à son échéance, puis la nouvelle prend le relais.',
+      );
       await load();
     } catch (error: any) {
       if (error?.userCancelled) return;
@@ -303,6 +310,15 @@ export default function AbonnementScreen() {
                 const config = TIER_CONFIG[tier];
                 const pkg = byTierAndPeriod[tier][period];
                 const isCurrent = currentTier === tier;
+                // Même palier, autre durée : on peut passer du mensuel à l'annuel et inversement.
+                const otherPeriod = byTierAndPeriod[tier][period === 'annual' ? 'monthly' : 'annual'];
+                const canSwitchPeriod =
+                  isCurrent &&
+                  !!pkg &&
+                  !!otherPeriod &&
+                  activeProductIds.includes(otherPeriod.product.identifier) &&
+                  !activeProductIds.includes(pkg.product.identifier);
+                const isCurrentPlan = isCurrent && !canSwitchPeriod;
                 const isPurchasing = pkg ? purchasingId === pkg.identifier : false;
                 const tierSavings = savingsPct(tier);
                 const trial =
@@ -367,23 +383,30 @@ export default function AbonnementScreen() {
 
                     <Pressable
                       onPress={() => pkg && handlePurchase(pkg)}
-                      disabled={!pkg || isCurrent || isPurchasing || !!purchasingId}
-                      className={`rounded-2xl overflow-hidden ${isCurrent ? 'opacity-50' : isPurchasing ? 'opacity-70' : 'active:opacity-90'}`}
+                      disabled={!pkg || isCurrentPlan || isPurchasing || !!purchasingId}
+                      className={`rounded-2xl overflow-hidden ${isCurrentPlan ? 'opacity-50' : isPurchasing ? 'opacity-70' : 'active:opacity-90'}`}
                     >
                       <View style={{ backgroundColor: BRAND.blue, paddingVertical: 14 }}>
                         <Text className="text-white text-center font-bold">
-                          {isCurrent
+                          {isCurrentPlan
                             ? 'Palier actuel'
                             : isPurchasing
                               ? '...'
                               : !pkg
                                 ? 'Indisponible'
+                                : canSwitchPeriod
+                                  ? `Passer ${period === 'annual' ? "à l'annuel" : 'au mensuel'} : ${pkg.product.priceString}`
                                 : trial
                                   ? `Commencer : ${trial}`
                                   : `S'abonner : ${pkg.product.priceString}`}
                         </Text>
                       </View>
                     </Pressable>
+                    {canSwitchPeriod && (
+                      <Text className="text-xs text-gray-500 text-center mt-2">
+                        Prend effet à la fin de votre période en cours
+                      </Text>
+                    )}
                   </View>
                 );
               })}
