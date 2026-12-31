@@ -11,6 +11,7 @@ import { Avatar } from '@/components/Avatar';
 import { BackButton } from '@/components/ui/BackButton';
 import { useSuccessAlert, useErrorAlert, useConfirmAlert } from '@/hooks/useAlert';
 import { GroupHighlights } from '@/components/group/GroupHighlights';
+import { GroupMeetings } from '@/components/group/GroupMeetings';
 import { GroupCover, GroupBadge } from '@/components/group/GroupCover';
 import { FormBlock } from '@/components/event/form/FormBlock';
 import { ReportButton } from '@/components/moderation/ReportButton';
@@ -19,17 +20,9 @@ import { useSmartBack } from '@/hooks/useSmartBack';
 import { usePendingReferrals } from '@/hooks/usePendingReferrals';
 import { BRAND } from '@/lib/brand';
 import { weeklyRhythm } from '@/lib/rhythm';
-import { relativeDay, shortDateTime } from '@/lib/myEvents';
 
 const MAX_STACKED_AVATARS = 5;
 const COVER_HEIGHT = 150;
-
-/** « Mardi 8 déc., 8h00 » */
-function longDateTime(iso: string): string {
-  const d = new Date(iso);
-  const day = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' });
-  return `${day.charAt(0).toUpperCase()}${day.slice(1)}, ${d.getHours()}h${String(d.getMinutes()).padStart(2, '0')}`;
-}
 
 type Tool = { key: string; label: string; icon: string; path: string; show: boolean; todo?: number };
 
@@ -136,8 +129,6 @@ export default function GroupDetailScreen() {
   const upcomingEvents = (currentGroup.events || [])
     .filter((e) => new Date(e.hours).getTime() >= Date.now())
     .sort((a, b) => new Date(a.hours).getTime() - new Date(b.hours).getTime());
-  const nextMeeting = upcomingEvents[0];
-  const otherEvents = upcomingEvents.slice(1, 4);
 
   const rhythms = (currentGroup.meetings || [])
     .map((m) => weeklyRhythm(m.dayOfWeek, m.startTime))
@@ -210,49 +201,7 @@ export default function GroupDetailScreen() {
           )}
         </View>
 
-        {/* Réunions : la prochaine en avant, puis les suivantes */}
-        {nextMeeting && (
-          <FormBlock title="Réunions">
-            <Pressable onPress={() => openEvent(nextMeeting.id)} className="flex-row items-center gap-3 active:opacity-70">
-              <View style={{ backgroundColor: '#FFF6E0', width: 46 }} className="rounded-xl items-center py-1.5">
-                <Text style={{ color: '#9A6A00' }} className="text-[10px] font-semibold uppercase">
-                  {new Date(nextMeeting.hours).toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')}
-                </Text>
-                <Text style={{ color: '#7A5200' }} className="text-lg font-extrabold leading-5">
-                  {new Date(nextMeeting.hours).getDate()}
-                </Text>
-              </View>
-              <View className="flex-1">
-                <Text className="text-base font-semibold text-gray-900" numberOfLines={1}>
-                  {nextMeeting.name}
-                </Text>
-                <Text className="text-sm text-gray-500 mt-0.5" numberOfLines={1}>
-                  {`${longDateTime(nextMeeting.hours)} · ${relativeDay(nextMeeting.hours)}`}
-                </Text>
-              </View>
-              <View style={{ backgroundColor: BRAND.blue }} className="rounded-xl px-3 py-2">
-                <Text className="text-xs font-semibold text-white">Voir</Text>
-              </View>
-            </Pressable>
-            {otherEvents.map((event) => (
-              <Pressable
-                key={event.id}
-                onPress={() => openEvent(event.id)}
-                className="flex-row items-center border-t border-gray-100 mt-3 pt-3 active:opacity-70"
-              >
-                <View className="flex-1">
-                  <Text className="text-sm text-gray-700">{shortDateTime(event.hours)}</Text>
-                  {event.name !== nextMeeting.name && (
-                    <Text className="text-xs text-gray-500 mt-0.5" numberOfLines={1}>
-                      {event.name}
-                    </Text>
-                  )}
-                </View>
-                <IconSymbol name="chevron.right" size={14} color="#9CA3AF" />
-              </Pressable>
-            ))}
-          </FormBlock>
-        )}
+        <GroupMeetings meetings={upcomingEvents} onOpen={openEvent} />
 
         <GroupHighlights stats={currentGroup.stats} memberCount={memberCount} />
 
