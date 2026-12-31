@@ -73,7 +73,6 @@ export function GroupMeetings({ meetings, onOpen }: { meetings: Meeting[]; onOpe
   const pages: Meeting[][] = [];
   for (let i = 0; i < meetings.length; i += PER_PAGE) pages.push(meetings.slice(i, i + PER_PAGE));
   const current = Math.min(page, pages.length - 1);
-  const from = current * PER_PAGE + 1;
 
   return (
     <FormBlock title="Réunions">
@@ -102,18 +101,17 @@ export function GroupMeetings({ meetings, onOpen }: { meetings: Meeting[]; onOpe
         )}
       </View>
       {pages.length > 1 && (
-        <View className="flex-row items-center justify-between mt-3 pt-3 border-t border-gray-100">
-          <View className="flex-row items-center gap-1.5">
-            {pages.map((_, i) => (
-              <View
-                key={i}
-                style={{ width: i === current ? 16 : 6, height: 6, borderRadius: 3, backgroundColor: i === current ? BRAND.blue : '#D1D5DB' }}
-              />
-            ))}
-          </View>
-          <Text className="text-xs text-gray-500">
-            {`${from} à ${Math.min(from + PER_PAGE - 1, meetings.length)} sur ${meetings.length}`}
-          </Text>
+        <View
+          className="flex-row items-center justify-center gap-1.5 mt-3"
+          accessible
+          accessibilityLabel={`Page ${current + 1} sur ${pages.length}`}
+        >
+          {pages.map((_, i) => (
+            <View
+              key={i}
+              style={{ width: i === current ? 18 : 7, height: 7, borderRadius: 4, backgroundColor: i === current ? BRAND.blue : '#D1D5DB' }}
+            />
+          ))}
         </View>
       )}
     </FormBlock>
