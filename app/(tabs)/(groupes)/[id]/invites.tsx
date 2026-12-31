@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Text, SectionList, FlatList, Pressable, ActivityIndicator, RefreshControl, TextInput } from 'react-native';
+import { View, Text, Linking, SectionList, FlatList, Pressable, ActivityIndicator, RefreshControl, TextInput } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { BRAND } from '@/lib/brand';
 import { GradientHeader, HeaderPlus, HeaderTabs } from '@/components/ui/GradientHeader';
@@ -28,6 +28,22 @@ const formatShortDate = (dateString: string) =>
 /** Jour seul, enregistré à minuit UTC : lu en UTC pour ne pas glisser à la veille. */
 const formatDay = (dateString: string) =>
   new Date(dateString).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+
+/** Coordonnée d'un invité : un toucher ouvre le téléphone ou la messagerie. */
+function ContactRow({ icon, value, action, url }: { icon: string; value: string; action: string; url: string }) {
+  const showError = useErrorAlert();
+  return (
+    <Pressable
+      onPress={() => Linking.openURL(url).catch(() => showError(`Aucune application pour ouvrir « ${value} »`))}
+      className="flex-row items-center rounded-xl bg-brand-50 px-3 py-2.5 active:opacity-70"
+      accessibilityLabel={`${action} : ${value}`}
+    >
+      <IconSymbol name={icon as any} size={16} color={BRAND.blue} />
+      <Text className="flex-1 text-sm text-gray-900 ml-2.5" numberOfLines={1}>{value}</Text>
+      <Text className="text-sm font-semibold text-brand">{action}</Text>
+    </Pressable>
+  );
+}
 
 export default function GuestsScreen() {
   const { id, tab: initialTab } = useLocalSearchParams<{ id: string; tab?: string }>();
@@ -449,9 +465,15 @@ export default function GuestsScreen() {
 
                   {isExpanded && (
                     <View className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-800 gap-3">
-                      {(item.email || item.phone) && (
-                        <Text className="text-xs text-gray-500 dark:text-gray-400">
-                          {item.email ?? ''}{item.email && item.phone ? ' · ' : ''}{item.phone ?? ''}
+                      {item.phone && (
+                        <ContactRow icon="phone.fill" value={item.phone} action="Appeler" url={`tel:${item.phone.replace(/[^\d+]/g, '')}`} />
+                      )}
+                      {item.email && (
+                        <ContactRow icon="envelope.fill" value={item.email} action="Écrire" url={`mailto:${encodeURIComponent(item.email)}`} />
+                      )}
+                      {!item.phone && !item.email && (
+                        <Text className="text-xs text-gray-500">
+                          {item.broughtBy ? `Pas de coordonnées : demandez-les à ${item.broughtBy.firstname}.` : 'Pas de coordonnées.'}
                         </Text>
                       )}
 

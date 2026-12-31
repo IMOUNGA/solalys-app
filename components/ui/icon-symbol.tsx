@@ -46,6 +46,7 @@ const MAPPING = {
   'trash': 'delete',
   'qrcode': 'qr-code',
   'envelope.fill': 'mail',
+  'phone.fill': 'phone',
   'chart.line.uptrend.xyaxis': 'trending-up',
   'person.circle': 'account-circle',
   'questionmark.circle': 'help-outline',
